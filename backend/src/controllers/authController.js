@@ -1,0 +1,92 @@
+const User = require("../models/User");
+const jwt = require("jsonwebtoken");
+
+const generateToken = (userId) => {
+  const secret = process.env.JWT_SECRET || "flexspace_super_secret_jwt_key_2026";
+  return jwt.sign({ userId }, secret, { expiresIn: "7d" });
+};
+
+// POST /api/auth/register
+const register = async (req, res, next) => {
+  try {
+    const { name, email, password, role } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ status: "error", message: "Please provide name, email, and password" });
+    }
+
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (existingUser) {
+      return res.status(400).json({ status: "error", message: "Email is already registered" });
+    }
+
+    const user = new User({
+      name,
+      email,
+      password,
+      role: role || "StudioOwner"
+    });
+
+    await user.save();
+
+    const token = generateToken(user._id);
+
+    res.status(201).json({
+      status: "success",
+      token,
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        avatar: user.avatar
+      },
+      message: "User registered successfully"
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/auth/login
+const login = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ status: "error", message: "Please provide email and password" });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) {
+      return res.status(401).json({ status: "error", message: "Invalid email or password" });
+    }
+
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      return res.status(401).json({ status: "error", message: "Invalid email or password" });
+    }
+
+    const token = generateToken(user._id);
+
+    res.status(200).json({
+      status: "success",
+      token,
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        avatar: user.avatar
+      },
+      message: "Logged in successfully"
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  register,
+  login
+};

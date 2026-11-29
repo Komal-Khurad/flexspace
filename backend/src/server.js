@@ -3,6 +3,8 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const assetRoutes = require("./routes/assetRoutes");
+const authRoutes = require("./routes/authRoutes");
+const projectRoutes = require("./routes/projectRoutes");
 
 dotenv.config();
 
@@ -19,6 +21,8 @@ app.use(express.urlencoded({ extended: true }));
 
 // API Routes
 app.use("/api/assets", assetRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api", projectRoutes);
 
 // Health Check Routes
 app.get("/health", (req, res) => {
@@ -51,3 +55,4 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`[FlexSpace Server] Running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
 });
+
