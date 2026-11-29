@@ -1,17 +1,31 @@
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
+const connectDB = require("./config/db");
 
 dotenv.config();
+
+// Connect to MongoDB
+connectDB();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// Global Middleware
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Health Check Route
+// Health Check Routes
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "success",
+    service: "flexspace-backend",
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     status: "success",
@@ -20,8 +34,16 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`[FlexSpace Server] Running on port ${PORT}`);
+// Global Error Handler Middleware
+app.use((err, req, res, next) => {
+  console.error(`[Server Error] ${err.stack || err.message}`);
+  res.status(err.status || 500).json({
+    status: "error",
+    message: err.message || "Internal Server Error",
+  });
 });
 
+// Start Server
+app.listen(PORT, () => {
+  console.log(`[FlexSpace Server] Running on port ${PORT} in ${process.env.NODE_ENV || 'development'} mode`);
+});
