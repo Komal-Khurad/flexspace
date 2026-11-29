@@ -1,0 +1,124 @@
+const AssetReview = require("../models/AssetReview");
+const FeedbackThread = require("../models/FeedbackThread");
+const mongoose = require("mongoose");
+
+// GET /api/assets/:projectId -> Fetches all assets and their associated pin/feedback threads
+const getAssetsByProject = async (req, res, next) => {
+  try {
+    const { projectId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+      return res.status(400).json({ status: "error", message: "Invalid project ID format" });
+    }
+
+    const assets = await AssetReview.find({ projectId }).sort({ createdAt: -1 });
+
+    if (!assets || assets.length === 0) {
+      return res.status(200).json({ status: "success", data: [], message: "No asset reviews found for this project" });
+    }
+
+    // Fetch threads for all assets
+    const assetIds = assets.map(asset => asset._id);
+    const threads = await FeedbackThread.find({ assetReviewId: { $in: assetIds } })
+      .sort({ createdAt: 1 })
+      .populate("authorId", "name email avatar");
+
+    // Group threads by assetReviewId
+    const threadsByAsset = {};
+    threads.forEach(thread => {
+      const key = thread.assetReviewId.toString();
+      if (!threadsByAsset[key]) {
+        threadsByAsset[key] = [];
+      }
+      threadsByAsset[key].push(thread);
+    });
+
+    const result = assets.map(asset => ({
+      ...asset.toObject(),
+      threads: threadsByAsset[asset._id.toString()] || []
+    }));
+
+    res.status(200).json({
+      status: "success",
+      data: result
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// POST /api/assets/thread -> Places a new pin comment thread with coordinates
+const createFeedbackThread = async (req, res, next) => {
+  try {
+    const { assetReviewId, authorId, authorName, text, revisionNumber, pinLocation } = req.body;
+
+    if (!assetReviewId || !pinLocation || typeof pinLocation.x !== 'number' || typeof pinLocation.y !== 'number') {
+      return res.status(400).json({ status: "error", message: "Missing required fields: assetReviewId, pinLocation (x, y)" });
+    }
+
+    if (!text || !text.trim()) {
+      return res.status(400).json({ status: "error", message: "Comment text is required" });
+    }
+
+    const asset = await AssetReview.findById(assetReviewId);
+    if (!asset) {
+      return res.status(404).json({ status: "error", message: "Asset review not found" });
+    }
+
+    const newThread = new FeedbackThread({
+      assetReviewId,
+      authorId: authorId && mongoose.Types.ObjectId.isValid(authorId) ? authorId : undefined,
+      revisionNumber: revisionNumber || asset.currentRevision,
+      pinLocation,
+      comments: [
+        {
+          authorName: authorName || "Alex Morgan",
+          text: text.trim()
+        }
+      ]
+    });
+
+    await newThread.save();
+
+    res.status(201).json({
+      status: "success",
+      data: newThread,
+      message: "Pin feedback thread created successfully"
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// PATCH /api/assets/thread/:threadId/resolve -> Toggles a thread's resolution status
+const resolveThread = async (req, res, next) => {
+  try {
+    const { threadId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(threadId)) {
+      return res.status(400).json({ status: "error", message: "Invalid thread ID format" });
+    }
+
+    const thread = await FeedbackThread.findById(threadId);
+    if (!thread) {
+      return res.status(404).json({ status: "error", message: "Feedback thread not found" });
+    }
+
+    thread.isResolved = !thread.isResolved;
+    await thread.save();
+
+    res.status(200).json({
+      status: "success",
+      data: thread,
+      message: thread.isResolved ? "Thread resolved & pin removed" : "Thread unresolved"
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  getAssetsByProject,
+  createFeedbackThread,
+  resolveThread
+};
