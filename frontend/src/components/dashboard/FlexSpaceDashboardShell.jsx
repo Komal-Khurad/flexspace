@@ -12,7 +12,7 @@ import {
   ChevronRight,
   Command,
   FileCheck2,
-  FolderKanban,
+  Folder,
   HelpCircle,
   LayoutGrid,
   LogOut,
@@ -29,31 +29,39 @@ import { useEffect, useMemo, useState } from 'react'
 
 const navItems = [
   { label: 'Workspaces', description: 'Your client portfolio', icon: LayoutGrid, path: '/' },
-  { label: 'Projects', description: 'Scopes and timelines', icon: FolderKanban, path: '/' },
-  { label: 'Invoices', description: 'Milestones and payouts', icon: ReceiptText, path: '/' },
+  { label: 'Projects', description: 'Scopes and timelines', icon: Folder, path: '/projects' },
+  { label: 'Invoices', description: 'Milestones and payouts', icon: ReceiptText, path: '/invoices' },
   { label: 'Asset approvals', description: 'Reviews and sign-offs', icon: FileCheck2, path: '/asset-approvals' },
 ]
 
 const spring = { type: 'spring', stiffness: 360, damping: 30 }
 
+function getActiveItemFromPath(pathname) {
+  const matched = navItems.slice().reverse().find(item => {
+    if (item.path === '/') {
+      return pathname === '/';
+    }
+    return pathname.startsWith(item.path);
+  });
+  return matched ? matched.label : 'Workspaces';
+}
+
 export function FlexSpaceDashboardShell({ children }) {
   const [collapsed, setCollapsed] = useState(false)
-  const [activeItem, setActiveItem] = useState('Workspaces')
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const [activeItem, setActiveItem] = useState(() => 
+    getActiveItemFromPath(location?.pathname || window.location.pathname)
+  )
   const [commandOpen, setCommandOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profileFocused, setProfileFocused] = useState(false)
 
-  const navigate = useNavigate()
-  const location = useLocation()
-
   useEffect(() => {
-    if (location.pathname.includes('asset-approvals')) {
-      setActiveItem('Asset approvals')
-    } else {
-      setActiveItem('Workspaces')
-    }
+    setActiveItem(getActiveItemFromPath(location.pathname))
   }, [location.pathname])
 
   const filteredItems = useMemo(

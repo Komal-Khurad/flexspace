@@ -3,6 +3,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import DashboardLayout from '../components/layouts/DashboardLayout';
 import Dashboard from '../pages/Dashboard';
 import AssetApprovals from '../pages/AssetApprovals';
+import Invoices from '../pages/Invoices';
+import Projects from '../pages/Projects';
 
 
 import Login from '../pages/Login';
@@ -20,6 +22,8 @@ export default function AppRoutes() {
         <Route index element={<Dashboard />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="asset-approvals" element={<AssetApprovals />} />
+        <Route path="invoices" element={<Invoices />} />
+        <Route path="projects" element={<Projects />} />
       </Route>
 
       {/* Fallback Route: Catch-all redirecting to dashboard */}
@@ -27,6 +31,9 @@ export default function AppRoutes() {
     </Routes>
   );
 }
+
+
+
 
 
 
