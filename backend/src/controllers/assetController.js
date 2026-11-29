@@ -3,7 +3,7 @@ const FeedbackThread = require("../models/FeedbackThread");
 const mongoose = require("mongoose");
 
 // GET /api/assets/:projectId -> Fetches all assets and their associated pin/feedback threads
-const getAssetsByProject = async (req, res, next) => {
+const getAssetReview = async (req, res, next) => {
   try {
     const { projectId } = req.params;
 
@@ -47,7 +47,7 @@ const getAssetsByProject = async (req, res, next) => {
   }
 };
 
-// POST /api/assets/thread -> Places a new pin comment thread with coordinates
+// POST /api/assets/threads -> Places a new pin comment thread with coordinates
 const createFeedbackThread = async (req, res, next) => {
   try {
     const { assetReviewId, authorId, authorName, text, revisionNumber, pinLocation } = req.body;
@@ -90,8 +90,8 @@ const createFeedbackThread = async (req, res, next) => {
   }
 };
 
-// PATCH /api/assets/thread/:threadId/resolve -> Toggles a thread's resolution status
-const resolveThread = async (req, res, next) => {
+// PATCH /api/assets/threads/:threadId/resolve -> Toggles a thread's resolution status
+const toggleResolveThread = async (req, res, next) => {
   try {
     const { threadId } = req.params;
 
@@ -118,7 +118,10 @@ const resolveThread = async (req, res, next) => {
 };
 
 module.exports = {
-  getAssetsByProject,
+  getAssetReview,
+  getAssetsByProject: getAssetReview,
   createFeedbackThread,
-  resolveThread
+  toggleResolveThread,
+  resolveThread: toggleResolveThread
 };
+

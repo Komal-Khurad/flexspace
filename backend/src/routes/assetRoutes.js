@@ -1,13 +1,16 @@
 const express = require("express");
 const router = express.Router();
 const {
-  getAssetsByProject,
+  getAssetReview,
   createFeedbackThread,
-  resolveThread
+  toggleResolveThread
 } = require("../controllers/assetController");
 
-router.get("/:projectId", getAssetsByProject);
-router.post("/thread", createFeedbackThread);
-router.patch("/thread/:threadId/resolve", resolveThread);
+router.get("/:projectId", getAssetReview);
+router.post("/threads", createFeedbackThread);
+router.post("/thread", createFeedbackThread); // Alias for compatibility
+router.patch("/threads/:threadId/resolve", toggleResolveThread);
+router.patch("/thread/:threadId/resolve", toggleResolveThread); // Alias for compatibility
 
 module.exports = router;
+
