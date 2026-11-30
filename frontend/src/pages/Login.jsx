@@ -105,8 +105,10 @@ export default function Login() {
         </footer>
       </section>
 
-      <main className="auth-main flex min-h-screen flex-col items-center justify-center bg-white p-6 text-slate-900 dark:bg-slate-900 dark:text-slate-100 sm:p-8 lg:p-12">
-        <div className="auth-form-content w-full max-w-md">
+      <main className="auth-main relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white p-6 text-slate-900 dark:bg-slate-900 dark:text-slate-100 sm:p-8 lg:p-12">
+        <div className="pointer-events-none absolute left-[-10%] top-[-5%] z-0 h-[320px] w-[320px] animate-pulse rounded-full bg-indigo-400/45 blur-[80px] duration-[6000ms] xl:hidden" aria-hidden="true" />
+        <div className="pointer-events-none absolute bottom-0 right-[-5%] z-0 h-[280px] w-[280px] animate-pulse rounded-full bg-purple-400/40 blur-[100px] duration-[8000ms] xl:hidden" aria-hidden="true" />
+        <div className="auth-form-content relative z-10 w-full max-w-md">
         <div className="auth-brand-header mb-10 flex items-center gap-4">
           <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#716BFF] to-[#4F46E5] shadow-[0_8px_24px_rgba(79,70,229,0.42)]">
             <Sparkles className="size-5 text-white" aria-hidden="true" />
@@ -117,7 +119,7 @@ export default function Login() {
           </div>
         </div>
 
-        <h1 className="auth-title mb-3 text-3xl font-bold leading-tight tracking-tight">Welcome Back</h1>
+        <h1 className="auth-title relative z-10 mb-3 text-3xl font-bold leading-tight tracking-tight">Welcome Back</h1>
         <p className="auth-intro mb-9 text-sm leading-6 text-slate-500 dark:text-slate-400">
           Please sign in to your workspace to manage projects and deliverables.
         </p>
@@ -138,7 +140,7 @@ export default function Login() {
 
         <form onSubmit={handleLogin} className="auth-form space-y-5">
           <div>
-            <label className="auth-label mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            <label className="auth-label relative z-10 mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Email Address
             </label>
             <input
@@ -147,13 +149,13 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="alex@atelierstudio.com"
               required
-              className="auth-control w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
+              className="auth-control relative z-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
             />
           </div>
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className="auth-label block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              <label className="auth-label relative z-10 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Password
               </label>
             </div>
@@ -163,14 +165,14 @@ export default function Login() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="auth-control w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
+              className="auth-control relative z-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
             />
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="auth-submit mt-3 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#4F46E5] px-4 py-3.5 font-semibold text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)] transition hover:bg-[#4338ca] disabled:cursor-not-allowed disabled:opacity-50"
+            className="auth-submit relative z-10 mt-3 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#4F46E5] px-4 py-3.5 font-semibold text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)] transition hover:bg-[#4338ca] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? (
               <>

@@ -130,8 +130,10 @@ export default function Register() {
           <span className="hidden text-slate-400 sm:inline">Built for better collaboration</span>
         </footer>
       </section>
-      <main className="auth-main flex min-h-screen flex-col items-center justify-center bg-white p-6 text-slate-900 dark:bg-slate-900 dark:text-slate-100 sm:p-8 lg:p-12">
-        <div className="auth-form-content w-full max-w-md">
+      <main className="auth-main relative isolate flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white p-6 text-slate-900 dark:bg-slate-900 dark:text-slate-100 sm:p-8 lg:p-12">
+        <div className="pointer-events-none absolute left-[-10%] top-[-5%] z-0 h-[320px] w-[320px] animate-pulse rounded-full bg-indigo-400/45 blur-[80px] duration-[6000ms] xl:hidden" aria-hidden="true" />
+        <div className="pointer-events-none absolute bottom-0 right-[-5%] z-0 h-[280px] w-[280px] animate-pulse rounded-full bg-purple-400/40 blur-[100px] duration-[8000ms] xl:hidden" aria-hidden="true" />
+        <div className="auth-form-content relative z-10 w-full max-w-md">
         <div className="auth-brand-header mb-10 flex items-center gap-4">
           <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#716BFF] to-[#4F46E5] shadow-[0_8px_24px_rgba(79,70,229,0.42)]">
             <Sparkles className="size-5 text-white" aria-hidden="true" />
@@ -142,7 +144,7 @@ export default function Register() {
           </div>
         </div>
 
-        <h1 className="auth-title mb-3 text-3xl font-bold leading-tight tracking-tight">Create Account</h1>
+        <h1 className="auth-title relative z-10 mb-3 text-3xl font-bold leading-tight tracking-tight">Create Account</h1>
         <p className="auth-intro mb-9 text-sm leading-6 text-slate-500 dark:text-slate-400">
           Set up your FlexSpace account to collaborate on deliverables.
         </p>
@@ -163,7 +165,7 @@ export default function Register() {
 
         <form onSubmit={handleRegister} className="auth-form space-y-5">
           <div>
-            <label className="auth-label mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            <label className="auth-label relative z-10 mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Full Name
             </label>
             <input
@@ -172,12 +174,12 @@ export default function Register() {
               onChange={(e) => setName(e.target.value)}
               placeholder="Alex Morgan"
               required
-              className="auth-control w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
+              className="auth-control relative z-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="auth-label mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            <label className="auth-label relative z-10 mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Email Address
             </label>
             <input
@@ -186,12 +188,12 @@ export default function Register() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="alex@atelierstudio.com"
               required
-              className="auth-control w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
+              className="auth-control relative z-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
             />
           </div>
 
           <div>
-            <label className="auth-label mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            <label className="auth-label relative z-10 mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Password
             </label>
             <input
@@ -200,12 +202,12 @@ export default function Register() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="•••••••• (min 6 chars)"
               required
-              className="auth-control w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
+              className="auth-control relative z-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
             />
           </div>
 
           <div ref={roleDropdownRef}>
-            <label htmlFor="account-role-trigger" className="auth-label mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            <label htmlFor="account-role-trigger" className="auth-label relative z-10 mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Account Role
             </label>
             <div className="relative">
@@ -217,7 +219,7 @@ export default function Register() {
                 aria-controls="account-role-options"
                 aria-label={`Account role: ${role === 'Client' ? 'Client' : 'Studio Owner'}`}
                 onClick={() => setIsDropdownOpen((open) => !open)}
-                className="auth-control flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
+                className="auth-control relative z-10 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
               >
                 <span className="flex items-center gap-2.5">
                   {role === 'Client' ? (
@@ -248,7 +250,7 @@ export default function Register() {
                       setRole('Client');
                       setIsDropdownOpen(false);
                     }}
-                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm transition ${role === 'Client' ? 'bg-[#4F46E5]/10 text-[#4F46E5] font-medium' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/60'}`}
+                    className={`relative z-10 flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm transition ${role === 'Client' ? 'bg-[#4F46E5]/10 text-[#4F46E5] font-medium' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/60'}`}
                   >
                     <User className="size-4" aria-hidden="true" />
                     Client
@@ -261,7 +263,7 @@ export default function Register() {
                       setRole('StudioOwner');
                       setIsDropdownOpen(false);
                     }}
-                    className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm transition ${role === 'StudioOwner' ? 'bg-[#4F46E5]/10 text-[#4F46E5] font-medium' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/60'}`}
+                    className={`relative z-10 flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm transition ${role === 'StudioOwner' ? 'bg-[#4F46E5]/10 text-[#4F46E5] font-medium' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/60'}`}
                   >
                     <ShieldCheck className="size-4" aria-hidden="true" />
                     Studio Owner
@@ -274,7 +276,7 @@ export default function Register() {
           <button
             type="submit"
             disabled={isLoading || success}
-            className="auth-submit mt-3 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#4F46E5] px-4 py-3.5 font-semibold text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)] transition hover:bg-[#4338ca] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="auth-submit relative z-10 mt-3 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#4F46E5] px-4 py-3.5 font-semibold text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)] transition hover:bg-[#4338ca] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {isLoading ? (
               <>
