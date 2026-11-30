@@ -2,6 +2,8 @@
 
 import ProjectScopeModal from '../components/modals/ProjectScopeModal';
 
+import { useEffect } from "react";
+import { Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -10,9 +12,7 @@ import {
   ArrowUpRight,
   Building2,
   CalendarDays,
-  Check,
   CheckCircle2,
-  ChevronDown,
   CircleDollarSign,
   Clock3,
   FileText,
@@ -26,98 +26,7 @@ import {
   X,
 } from "lucide-react";
 
-const INITIAL_PROJECTS = [
-  {
-    id: "FS-2941",
-    client: "Nike, Inc.",
-    initials: "N",
-    title: "Mobile Application Redesign",
-    category: "active",
-    status: "In progress",
-    progress: 64,
-    budget: 24500,
-    escrowed: 12000,
-    nextMilestone: "UI Refinement Sprint",
-    dueDate: "Dec 12, 2026",
-    team: ["AM", "JK", "LS", "RT"],
-    summary: "Redesigning the athlete shopping journey across iOS and Android, with a focus on streamlined discovery and checkout.",
-  },
-  {
-    id: "FS-2937",
-    client: "Meridian Health Group",
-    initials: "MH",
-    title: "Patient Portal Experience",
-    category: "active",
-    status: "In progress",
-    progress: 48,
-    budget: 38000,
-    escrowed: 19000,
-    nextMilestone: "Clinical Workflows Handoff",
-    dueDate: "Dec 18, 2026",
-    team: ["AM", "CP", "DK", "EW", "ML", "TR"],
-    summary: "A secure, accessible patient experience that connects care teams and patients across appointments, records, and follow-ups.",
-  },
-  {
-    id: "FS-2928",
-    client: "Atlas Finance Corporation",
-    initials: "AF",
-    title: "Investment Dashboard",
-    category: "active",
-    status: "In progress",
-    progress: 82,
-    budget: 52000,
-    escrowed: 26000,
-    nextMilestone: "QA & Compliance Review",
-    dueDate: "Dec 05, 2026",
-    team: ["AM", "NP", "SG", "TY", "VL"],
-    summary: "A high-clarity portfolio dashboard for institutional clients, with detailed performance views and compliance-ready reporting.",
-  },
-  {
-    id: "FS-2915",
-    client: "Northstar Retail, Inc.",
-    initials: "NR",
-    title: "Omnichannel Commerce",
-    category: "active",
-    status: "In progress",
-    progress: 35,
-    budget: 31200,
-    escrowed: 15600,
-    nextMilestone: "Checkout Usability Sprint",
-    dueDate: "Jan 08, 2027",
-    team: ["AM", "BC", "JP", "MK"],
-    summary: "Unifying the retail storefront and in-store purchase journey into one consistent customer experience.",
-  },
-  {
-    id: "FS-2898",
-    client: "Openfield Energy Partners",
-    initials: "OE",
-    title: "ESG Reporting Suite",
-    category: "active",
-    status: "In progress",
-    progress: 71,
-    budget: 46800,
-    escrowed: 23400,
-    nextMilestone: "Executive Dashboard Sign-off",
-    dueDate: "Dec 15, 2026",
-    team: ["AM", "AH", "KM", "PR", "SO"],
-    summary: "A reporting platform that turns complex sustainability data into clear, auditable executive decisions.",
-  },
-  {
-    id: "FS-2864",
-    client: "Vantage Works International",
-    initials: "VW",
-    title: "Enterprise Design System",
-    category: "completed",
-    status: "Retainer active",
-    progress: 100,
-    budget: 18500,
-    escrowed: 0,
-    nextMilestone: "Quarterly Retainer Review",
-    dueDate: "Jan 15, 2027",
-    team: ["AM", "EM", "JL"],
-    summary: "A scalable system of components and guidance now maintained through an ongoing product design retainer.",
-  },
-];
+
 
 const PORTFOLIO_FILTERS = [
   { id: "all", label: "All portfolios" },
@@ -128,9 +37,29 @@ const PORTFOLIO_FILTERS = [
 const currency = (value) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 
+const normalizeProject = (project) => {
+  const milestones = project.milestones || [];
+  const nextMilestone = milestones.find((milestone) => milestone.status !== "Completed") || milestones[milestones.length - 1];
+  const client = project.client || "Unknown client";
+
+  return {
+    ...project,
+    id: project._id,
+    initials: client.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase(),
+    team: project.team || [],
+    teamTracked: Array.isArray(project.team),
+    escrowed: project.escrowed,
+    nextMilestone: nextMilestone?.title || "No milestones defined",
+    dueDate: nextMilestone?.dueDate ? new Date(nextMilestone.dueDate).toLocaleDateString() : "Not scheduled",
+    summary: project.summary || "No project summary is available.",
+  };
+};
+
 function ProjectCard({ project, index, onOpen }) {
   const isComplete = project.category === "completed";
-  const teamLabel = `${project.team.length} team ${project.team.length === 1 ? "member" : "members"}`;
+  const teamLabel = project.teamTracked
+    ? `${project.team.length} team ${project.team.length === 1 ? "member" : "members"}`
+    : "Team not tracked";
 
   return (
     <motion.article
@@ -172,8 +101,8 @@ function ProjectCard({ project, index, onOpen }) {
       </div>
 
       <div className="budget-grid">
-        <div className="budget-item"><span>Total scope</span><strong>{currency(project.budget)}</strong></div>
-        <div className="budget-item escrow-item"><span>Escrowed</span><strong>{currency(project.escrowed)}</strong></div>
+        <div className="budget-item"><span>Total scope</span><strong>{currency(project.budget || 0)}</strong></div>
+        <div className="budget-item escrow-item"><span>Escrowed</span><strong>{project.escrowed == null ? "Not tracked" : currency(project.escrowed)}</strong></div>
       </div>
 
       <button className="milestone-tag" type="button" onClick={() => onOpen(project)} aria-label={`Open ${project.title}; next up: ${project.nextMilestone}`}>
@@ -184,8 +113,8 @@ function ProjectCard({ project, index, onOpen }) {
 
       <div className="portfolio-card-footer">
         <div className="team-stack" aria-label={teamLabel}>
-          {project.team.slice(0, 4).map((member, memberIndex) => <span className={`team-avatar team-avatar-${memberIndex}`} key={`${project.id}-${member}`}>{member}</span>)}
-          {project.team.length > 4 && <span className="team-overflow">+{project.team.length - 4}</span>}
+          {project.teamTracked && project.team.slice(0, 4).map((member, memberIndex) => <span className={`team-avatar team-avatar-${memberIndex}`} key={`${project.id}-${member}`}>{member}</span>)}
+          {project.teamTracked && project.team.length > 4 && <span className="team-overflow">+{project.team.length - 4}</span>}
           <span className="team-count"><Users size={13} />{teamLabel}</span>
         </div>
         <span className="due-date"><CalendarDays size={13} />Due {project.dueDate}</span>
@@ -254,7 +183,7 @@ function ProjectDialog({ project, onClose, onCreate }) {
           <div className="scope-detail-content">
             <p className="dialog-description">{project.summary}</p>
             <div className="detail-progress-card"><div className="detail-progress-header"><span>Contract completion</span><strong>{project.progress}%</strong></div><div className="progress-track"><motion.div className={`progress-fill${project.category === "completed" ? " progress-fill-complete" : ""}`} initial={{ width: 0 }} animate={{ width: `${project.progress}%` }} transition={{ duration: 0.65 }} /></div><span className="detail-due"><CalendarDays size={13} />Target delivery {project.dueDate}</span></div>
-            <div className="detail-stat-grid"><div><span>Total contract scope</span><strong>{currency(project.budget)}</strong></div><div><span>Deposit escrow</span><strong>{currency(project.escrowed)}</strong></div><div><span>Assigned team</span><strong>{project.team.length} members</strong></div></div>
+            <div className="detail-stat-grid"><div><span>Total contract scope</span><strong>{currency(project.budget || 0)}</strong></div><div><span>Deposit escrow</span><strong>{project.escrowed == null ? "Not tracked" : currency(project.escrowed)}</strong></div><div><span>Assigned team</span><strong>{project.teamTracked ? `${project.team.length} members` : "Not tracked"}</strong></div></div>
             <div className="detail-milestone"><span className="detail-milestone-icon"><ShieldCheck size={15} /></span><span><small>{project.category === "completed" ? "RETAINER MILESTONE" : "NEXT MILESTONE"}</small><strong>{project.nextMilestone}</strong></span><Clock3 size={15} className="detail-clock" /></div>
             <div className="dialog-actions"><button className="button-quiet" type="button" onClick={onClose}>Close</button><button className="button-primary" type="button" onClick={onClose}>Open collaboration space <ArrowUpRight size={14} /></button></div>
           </div>
@@ -265,7 +194,36 @@ function ProjectDialog({ project, onClose, onCreate }) {
 }
 
 export default function Projects() {
-  const [projects, setProjects] = useState(INITIAL_PROJECTS);
+  const [projects, setProjects] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [createError, setCreateError] = useState(null);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const token = localStorage.getItem('flexspace_token');
+        const response = await fetch('http://localhost:5000/api/projects', {
+          headers: {
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+          }
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Failed to fetch projects');
+        if (!Array.isArray(result.data)) throw new Error('The projects response was not a list.');
+        setProjects(result.data.map(normalizeProject));
+      } catch (err) {
+        console.error(err);
+        setError(err.message || 'Failed to load projects from database.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchProjects();
+  }, []);
+
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [dialogProject, setDialogProject] = useState(undefined);
@@ -286,11 +244,35 @@ export default function Projects() {
     completed: projects.filter((project) => project.category === "completed").length,
   }), [projects]);
 
-  const handleCreate = (project) => {
-    setProjects((current) => [project, ...current]);
-    setActiveFilter("all");
-    setSearchQuery("");
-    setIsCreateOpen(false);
+  const handleCreate = async (formData) => {
+    setCreateError(null);
+    try {
+      const token = localStorage.getItem("flexspace_token");
+      const response = await fetch("http://localhost:5000/api/projects", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          title: formData.title,
+          client: formData.client,
+          budget: Number(formData.budget),
+          milestones: formData.milestone
+            ? [{ title: formData.milestone, dueDate: new Date().toISOString() }]
+            : [],
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Failed to create project");
+      setProjects((current) => [normalizeProject(result.data), ...current]);
+      setActiveFilter("all");
+      setSearchQuery("");
+      setIsCreateOpen(false);
+    } catch (err) {
+      console.error(err);
+      setCreateError(err.message || "Failed to create project.");
+    }
   };
 
   return (
@@ -409,24 +391,6 @@ export default function Projects() {
         .scope-open-button:hover svg { transform: translate(2px,-2px); }
         .project-empty { grid-column: 1 / -1; padding: 48px 20px; border: 1px dashed #dce0e8; border-radius: 14px; background: #fff; color: var(--project-muted); text-align: center; font-size: 11px; }
         .project-empty strong { display: block; margin-bottom: 5px; color: var(--project-ink); font-size: 13px; }
-        .dialog-backdrop { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(7, 14, 30, .48); backdrop-filter: blur(5px); }
-        .project-dialog { width: min(100%, 520px); max-height: min(90vh, 760px); overflow: auto; border: 1px solid rgba(255,255,255,.65); border-radius: 17px; background: #fff; box-shadow: 0 30px 90px rgba(7,14,30,.25); }
-        .dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 20px 21px 16px; border-bottom: 1px solid var(--project-line); }
-        .dialog-eyebrow { margin: 0 0 5px; color: var(--project-indigo); font-size: 8px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-        .dialog-heading h2 { margin: 0; font-size: 20px; letter-spacing: -.045em; }
-        .dialog-close { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid var(--project-line); border-radius: 9px; background: #fff; color: #6f788b; cursor: pointer; }
-        .dialog-close:hover { background: #f6f6fa; color: var(--project-ink); }
-        .scope-form, .scope-detail-content { padding: 17px 21px 20px; }
-        .dialog-description { margin: 0 0 16px; color: var(--project-muted); font-size: 10px; line-height: 1.6; }
-        .scope-form label { display: block; margin-top: 12px; color: #3d4659; font-size: 9px; font-weight: 700; }
-        .scope-form input { display: block; width: 100%; height: 38px; margin-top: 6px; padding: 0 11px; border: 1px solid #dfe2ea; border-radius: 8px; outline: none; background: #fff; color: var(--project-ink); font-size: 10px; }
-        .scope-form input:focus { border-color: var(--project-indigo); box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
-        .scope-form input::placeholder { color: #9aa1ae; }
-        .scope-form input[readonly] { background: #f8f9fb; color: #768094; }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 19px; padding-top: 15px; border-top: 1px solid var(--project-line); }
-        .button-quiet { min-height: 37px; padding: 0 13px; border: 1px solid var(--project-line); border-radius: 9px; background: #fff; color: #596276 !important; font-size: 9px !important; font-weight: 700; cursor: pointer; }
-        .button-quiet:hover { background: #f7f8fa; }
         .detail-progress-card { padding: 13px; border: 1px solid var(--project-line); border-radius: 11px; background: #fbfbfd; }
         .detail-progress-header { display: flex; justify-content: space-between; color: #6d7689; font-size: 9px; }
         .detail-progress-header strong { color: var(--project-ink); }
@@ -484,10 +448,11 @@ export default function Projects() {
         <section className="project-metrics" aria-label="Portfolio summary">
           <article className="project-metric-card"><div className="project-metric-top"><p className="project-metric-label">Total active contracts</p><span className="project-metric-icon navy"><FileText size={15} /></span></div><strong className="project-metric-value">{String(counts.active).padStart(2, "0")}</strong><div className="project-metric-foot">Across enterprise client teams <span className="project-metric-trend"><ArrowUpRight size={12} /> Active</span></div></article>
           <article className="project-metric-card"><div className="project-metric-top"><p className="project-metric-label">Aggregated pipeline value</p><span className="project-metric-icon"><CircleDollarSign size={16} /></span></div><strong className="project-metric-value">{currency(projects.filter((project) => project.category === "active").reduce((sum, project) => sum + project.budget, 0))}</strong><div className="project-metric-foot">Committed across active scopes <span className="project-metric-trend"><Activity size={12} /> In delivery</span></div></article>
-          <article className="project-metric-card"><div className="project-metric-top"><p className="project-metric-label">Completed retainers</p><span className="project-metric-icon teal"><Wallet size={16} /></span></div><strong className="project-metric-value">08</strong><div className="project-metric-foot">Long-term client partnerships <span className="project-metric-trend"><CheckCircle2 size={12} /> Renewing</span></div></article>
+          <article className="project-metric-card"><div className="project-metric-top"><p className="project-metric-label">Completed projects</p><span className="project-metric-icon teal"><Wallet size={16} /></span></div><strong className="project-metric-value">{String(counts.completed).padStart(2, "0")}</strong><div className="project-metric-foot">Projects delivered <span className="project-metric-trend"><CheckCircle2 size={12} /> Complete</span></div></article>
         </section>
 
         <section aria-labelledby="portfolio-grid-title">
+          {createError && <p className="project-empty text-rose-600" role="alert">{createError}</p>}
           <div className="project-grid-toolbar">
             <div className="project-grid-heading"><h2 id="portfolio-grid-title">Client portfolios</h2><span>{filteredProjects.length} of {projects.length} scopes</span></div>
             <div className="project-grid-actions">
@@ -499,9 +464,21 @@ export default function Projects() {
           </div>
 
           <motion.div className="project-card-grid" layout>
-            <AnimatePresence initial={false} mode="popLayout">
-              {filteredProjects.length ? filteredProjects.map((project, index) => <ProjectCard key={project.id} project={project} index={index} onOpen={(selected) => { setIsCreateOpen(false); setDialogProject(selected); }} />) : <motion.div key="empty" className="project-empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><strong>No matching project scopes</strong>Try another client name or switch the portfolio filter.</motion.div>}
-            </AnimatePresence>
+            {isLoading ? (
+              <div className="project-empty flex items-center justify-center gap-2 py-16">
+                <Loader2 className="size-5 animate-spin text-indigo-600" />
+                <span>Loading active project scopes from database...</span>
+              </div>
+            ) : error ? (
+              <div className="project-empty">
+                <strong>Failed to load projects</strong>
+                <p className="text-xs text-rose-600 mt-1">{error}</p>
+              </div>
+            ) : (
+              <AnimatePresence initial={false} mode="popLayout">
+                {filteredProjects.length ? filteredProjects.map((project, index) => <ProjectCard key={project.id || project._id} project={project} index={index} onOpen={(selected) => { setIsCreateOpen(false); setDialogProject(selected); }} />) : <motion.div key="empty" className="project-empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><strong>No active project scopes found.</strong>Try another client name or switch the portfolio filter.</motion.div>}
+              </AnimatePresence>
+            )}
           </motion.div>
         </section>
       </main>
@@ -511,23 +488,7 @@ export default function Projects() {
           <ProjectScopeModal 
             isOpen={isCreateOpen} 
             onClose={() => setIsCreateOpen(false)} 
-            onSubmit={(formData) => {
-              handleCreate({
-                id: `FS-${Math.floor(2900 + Math.random() * 700)}`,
-                client: formData.client,
-                initials: formData.client.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase(),
-                title: formData.title,
-                category: "active",
-                status: "Scope drafted",
-                progress: 0,
-                budget: formData.budget,
-                escrowed: Math.round(formData.budget / 2),
-                nextMilestone: formData.milestone,
-                dueDate: "Date to be confirmed",
-                team: ["AM"],
-                summary: "New corporate project scope. Add a delivery plan and invite the client team to begin collaboration.",
-              });
-            }} 
+            onSubmit={handleCreate}
           />
         )}
         {dialogProject && <ProjectDialog key={dialogProject.id} project={dialogProject} onClose={() => setDialogProject(undefined)} onCreate={handleCreate} />}

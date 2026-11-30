@@ -1,162 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowDownToLine,
   ArrowUpRight,
   CalendarDays,
-  Check,
   CheckCircle2,
   ChevronDown,
   CircleDollarSign,
   Clock3,
   FileText,
-  Landmark,
   Search,
-  ShieldCheck,
   Wallet,
+  Loader2,
 } from "lucide-react";
-
-const INVOICES = [
-  {
-    id: "FS-INV-2848",
-    client: "Anchor & Pine Group",
-    initials: "AP",
-    project: "Enterprise website rebuild",
-    milestone: "Milestone 3 of 5 · QA & handoff",
-    dueDate: "Nov 24, 2026",
-    overdueLabel: "5 days overdue",
-    amount: 8400,
-    status: "Overdue",
-    projectDepositHeld: 18000,
-    depositNote: "$6,000 milestone release awaits sign-off",
-    signoff: "Awaiting approval from Camila Reed, Finance Director",
-    signoffState: "Waiting on client",
-    signer: "Camila Reed · Finance Director",
-    tasks: [
-      { title: "Cross-device QA and accessibility pass", detail: "Responsive checks · WCAG review", hours: 18, rate: 150 },
-      { title: "Performance tuning and final fixes", detail: "Core Web Vitals · issue resolution", hours: 22, rate: 150 },
-      { title: "Client handoff and documentation", detail: "CMS walkthrough · launch notes", hours: 16, rate: 150 },
-    ],
-  },
-  {
-    id: "FS-INV-2846",
-    client: "Meridian Health Group",
-    initials: "MH",
-    project: "Care platform brand system",
-    milestone: "Milestone 2 of 4 · Creative direction",
-    dueDate: "Nov 30, 2026",
-    amount: 12500,
-    status: "Pending Approval",
-    projectDepositHeld: 25000,
-    depositNote: "$12,500 held for milestone release",
-    signoff: "Submitted for sign-off · 2 business days ago",
-    signoffState: "Client review",
-    signer: "Awaiting sign-off from Meridian Health",
-    tasks: [
-      { title: "Brand exploration and art direction", detail: "Three visual territories · review deck", hours: 30, rate: 200 },
-      { title: "Identity refinement and usage system", detail: "Logo suite · typography · color", hours: 32.5, rate: 200 },
-    ],
-  },
-  {
-    id: "FS-INV-2842",
-    client: "Atlas Finance Corporation",
-    initials: "AF",
-    project: "Client onboarding experience",
-    milestone: "Milestone 1 of 3 · Discovery",
-    dueDate: "Nov 19, 2026",
-    amount: 6800,
-    status: "Paid",
-    projectDepositHeld: 13600,
-    depositNote: "$6,800 released after approval",
-    signoff: "Signed by Amina Patel · Nov 20, 2026",
-    signoffState: "Approved and paid",
-    signer: "Amina Patel · VP, Product",
-    tasks: [
-      { title: "Stakeholder interviews and synthesis", detail: "Six interviews · opportunity map", hours: 24, rate: 150 },
-      { title: "Journey mapping and prototype brief", detail: "Key flows · prioritized requirements", hours: 20, rate: 160 },
-    ],
-  },
-  {
-    id: "FS-INV-2839",
-    client: "Northstar Retail, Inc.",
-    initials: "NR",
-    project: "Spring launch campaign",
-    milestone: "Milestone 4 of 4 · Launch support",
-    dueDate: "Nov 16, 2026",
-    amount: 4250,
-    status: "Paid",
-    projectDepositHeld: 8500,
-    depositNote: "Final milestone released from project deposit",
-    signoff: "Signed by Daniel Cho · Nov 17, 2026",
-    signoffState: "Approved and paid",
-    signer: "Daniel Cho · VP, Marketing",
-    tasks: [
-      { title: "Campaign asset production", detail: "Social · email · landing page", hours: 12, rate: 170 },
-      { title: "Launch day creative support", detail: "Final QA · delivery coordination", hours: 13, rate: 170 },
-    ],
-  },
-  {
-    id: "FS-INV-2835",
-    client: "Openfield Energy Partners",
-    initials: "OE",
-    project: "Commercial site redesign",
-    milestone: "Milestone 2 of 4 · Frontend build",
-    dueDate: "Dec 02, 2026",
-    amount: 9600,
-    status: "Pending Approval",
-    projectDepositHeld: 32000,
-    depositNote: "$9,600 reserved for the current milestone",
-    signoff: "Submitted for sign-off · Nov 27, 2026",
-    signoffState: "Client review",
-    signer: "Awaiting sign-off from Openfield Energy",
-    tasks: [
-      { title: "Design system implementation", detail: "Tokens · reusable components", hours: 26, rate: 160 },
-      { title: "Responsive page development", detail: "Five templates · CMS wiring", hours: 34, rate: 160 },
-    ],
-  },
-  {
-    id: "FS-INV-2829",
-    client: "Vantage Works International",
-    initials: "VW",
-    project: "Global design system",
-    milestone: "Milestone 3 of 5 · Component library",
-    dueDate: "Nov 12, 2026",
-    amount: 7200,
-    status: "Paid",
-    projectDepositHeld: 21600,
-    depositNote: "$7,200 released after milestone sign-off",
-    signoff: "Signed by Elise Morgan · Nov 13, 2026",
-    signoffState: "Approved and paid",
-    signer: "Elise Morgan · Head of Design",
-    tasks: [
-      { title: "Component library buildout", detail: "24 production-ready components", hours: 28, rate: 180 },
-      { title: "Documentation and QA", detail: "Usage guidance · accessibility checks", hours: 12, rate: 180 },
-    ],
-  },
-  {
-    id: "FS-INV-2826",
-    client: "Ridgeway Logistics Ltd.",
-    initials: "RL",
-    project: "Operations dashboard",
-    milestone: "Milestone 2 of 3 · Workflow automation",
-    dueDate: "Nov 26, 2026",
-    overdueLabel: "3 days overdue",
-    amount: 5750,
-    status: "Overdue",
-    projectDepositHeld: 17250,
-    depositNote: "$5,750 milestone release is past due",
-    signoff: "Approved by Marcus Hill · payment overdue",
-    signoffState: "Approved · payment overdue",
-    signer: "Marcus Hill · COO",
-    tasks: [
-      { title: "Workflow mapping and rules", detail: "Dispatch · exception handling", hours: 15, rate: 150 },
-      { title: "Dashboard states and automation", detail: "Operational views · data states", hours: 20, rate: 175 },
-    ],
-  },
-];
 
 const FILTERS = [
   { id: "all", label: "All invoices" },
@@ -176,21 +35,13 @@ const pdfText = (value) =>
 
 function downloadPdfReceipt(invoice) {
   const lines = [
-    "FLEXSPACE - MILESTONE PAYMENT RECEIPT",
+    "FLEXSPACE - INVOICE RECEIPT",
     `Invoice: ${invoice.id}`,
-    `Corporate client: ${invoice.client}`,
+    `Client: ${invoice.client}`,
     `Project: ${invoice.project}`,
-    `Milestone: ${invoice.milestone}`,
     `Due date: ${invoice.dueDate}`,
     `Payment status: ${invoice.status}`,
-    `Total invoice amount: ${currency(invoice.amount)}`,
-    `Project deposit held: ${currency(invoice.projectDepositHeld)}`,
-    "",
-    "ITEMIZED WORK SUMMARY",
-    ...invoice.tasks.map((task) => `${task.title} - ${task.hours} hrs x ${currency(task.rate)}/hr = ${currency(task.hours * task.rate)}`),
-    "",
-    `Milestone sign-off: ${invoice.signoff}`,
-    `Authorized reviewer: ${invoice.signer}`,
+    `Invoice amount: ${currency(invoice.amount)}`,
   ];
   const stream = lines
     .map((line, index) => `BT /F1 ${index === 0 ? 18 : 10} Tf 48 ${752 - index * 27} Td (${pdfText(line)}) Tj ET`)
@@ -248,13 +99,73 @@ function StatusBadge({ status }) {
 }
 
 export default function Invoices() {
+  const [invoices, setInvoices] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [activeFilter, setActiveFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [expandedInvoiceId, setExpandedInvoiceId] = useState("FS-INV-2848");
+  const [expandedInvoiceId, setExpandedInvoiceId] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const fetchInvoices = async () => {
+      try {
+        const token = localStorage.getItem("flexspace_token");
+        const response = await fetch("http://localhost:5000/api/dashboard", {
+          signal: controller.signal,
+          headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Failed to fetch invoices");
+        if (!Array.isArray(result.data?.invoices) || !Array.isArray(result.data?.projects)) {
+          throw new Error("The invoice response did not contain valid project and invoice lists.");
+        }
+
+        setProfile(result.data.user || null);
+        const projectsById = new Map(result.data.projects.map((project) => [String(project._id), project]));
+        setInvoices(result.data.invoices.map((invoice) => {
+          const project = projectsById.get(String(invoice.projectId));
+          const milestones = project?.milestones || [];
+          const milestone = milestones.find((item) => item.status !== "Completed") || milestones[milestones.length - 1];
+          const dueDate = invoice.dueDate ? new Date(invoice.dueDate) : null;
+          const isOverdue = invoice.status === "Overdue";
+          const daysOverdue = dueDate && isOverdue
+            ? Math.max(1, Math.ceil((Date.now() - dueDate.getTime()) / 86400000))
+            : 0;
+          const client = project?.client || "Unknown client";
+
+          return {
+            ...invoice,
+            id: String(invoice._id),
+            client,
+            initials: client.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase(),
+            project: project?.title || "Project unavailable",
+            milestones,
+            milestone: milestone?.title || "No milestone linked",
+            dueDate: dueDate && !Number.isNaN(dueDate.getTime()) ? dueDate.toLocaleDateString() : "No due date",
+            issuedDate: invoice.createdAt ? new Date(invoice.createdAt).toLocaleDateString() : "Date unavailable",
+            overdueLabel: daysOverdue ? `${daysOverdue} day${daysOverdue === 1 ? "" : "s"} overdue` : "",
+            status: invoice.status === "Pending" ? "Pending Approval" : invoice.status,
+          };
+        }));
+      } catch (fetchError) {
+        if (fetchError.name !== "AbortError") {
+          console.error(fetchError);
+          setError(fetchError.message || "Failed to load invoices from the database.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    };
+
+    fetchInvoices();
+    return () => controller.abort();
+  }, []);
 
   const filteredInvoices = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
-    return INVOICES.filter((invoice) => {
+    return invoices.filter((invoice) => {
       const matchesFilter =
         activeFilter === "all" ||
         (activeFilter === "paid" && invoice.status === "Paid") ||
@@ -265,7 +176,7 @@ export default function Invoices() {
         `${invoice.id} ${invoice.client} ${invoice.project} ${invoice.milestone}`.toLowerCase().includes(normalizedQuery);
       return matchesFilter && matchesSearch;
     });
-  }, [activeFilter, searchQuery]);
+  }, [activeFilter, invoices, searchQuery]);
 
   const invoiceRows = filteredInvoices.flatMap((invoice) => {
     const isExpanded = expandedInvoiceId === invoice.id;
@@ -287,13 +198,13 @@ export default function Invoices() {
         <td>
           <span className="ledger-id-cell">
             <span className="ledger-invoice-icon"><FileText size={15} /></span>
-            <span><strong>{invoice.id}</strong><small>Issued Nov 10, 2026</small></span>
+            <span><strong>{invoice.id}</strong><small>Issued {invoice.issuedDate}</small></span>
           </span>
         </td>
         <td>
           <span className="ledger-client-cell">
             <span className="ledger-client-mark">{invoice.initials}</span>
-            <span><strong>{invoice.client}</strong><small>{invoice.project}</small><small className="ledger-deposit-line">Deposit held {currency(invoice.projectDepositHeld)}</small></span>
+            <span><strong>{invoice.client}</strong><small>{invoice.project}</small></span>
           </span>
         </td>
         <td><span className="ledger-milestone">{invoice.milestone}</span></td>
@@ -329,31 +240,25 @@ export default function Invoices() {
             >
               <div className="ledger-breakdown">
                 <div className="ledger-breakdown-heading">
-                  <div><span className="ledger-detail-kicker">Milestone breakdown</span><h3>Work summary</h3></div>
-                  <span className="ledger-hours-total">{invoice.tasks.reduce((sum, task) => sum + task.hours, 0)} billable hours</span>
+                  <div><span className="ledger-detail-kicker">Project milestones</span><h3>{invoice.project}</h3></div>
+                  <span className="ledger-hours-total">{invoice.milestones.length} milestone{invoice.milestones.length === 1 ? "" : "s"}</span>
                 </div>
                 <div className="ledger-task-list">
-                  {invoice.tasks.map((task) => (
-                    <div className="ledger-task-row" key={task.title}>
-                      <span className="ledger-task-check"><Check size={12} /></span>
-                      <span className="ledger-task-description"><strong>{task.title}</strong><small>{task.detail}</small></span>
-                      <span className="ledger-task-hours">{task.hours}h × {currency(task.rate)}/hr</span>
-                      <strong className="ledger-task-total">{currency(task.hours * task.rate)}</strong>
+                  {invoice.milestones.length ? invoice.milestones.map((milestone) => (
+                    <div className="ledger-task-row" key={milestone._id || milestone.title}>
+                      <span className="ledger-task-check"><CheckCircle2 size={12} /></span>
+                      <span className="ledger-task-description"><strong>{milestone.title}</strong><small>{milestone.dueDate ? new Date(milestone.dueDate).toLocaleDateString() : "No due date"}</small></span>
+                      <span className="ledger-task-hours">{milestone.status}</span>
                     </div>
-                  ))}
+                  )) : <p className="ledger-empty-state">No milestones are recorded for this project.</p>}
                 </div>
                 <div className="ledger-subtotal"><span>Invoice total</span><strong>{currency(invoice.amount)}</strong></div>
               </div>
 
               <aside className="ledger-payment-details" aria-label={`Payment details for ${invoice.id}`}>
                 <div className="ledger-deposit-card">
-                  <span className="ledger-detail-icon"><Landmark size={15} /></span>
-                  <div><span className="ledger-detail-kicker">Total project deposit held</span><strong>{currency(invoice.projectDepositHeld)}</strong><small>{invoice.depositNote}</small></div>
-                </div>
-                <div className="ledger-signoff-card">
-                  <div className="ledger-signoff-heading"><span className="ledger-detail-icon ledger-signoff-icon"><ShieldCheck size={15} /></span><span><span className="ledger-detail-kicker">Milestone payment sign-off</span><strong>{invoice.signoffState}</strong></span></div>
-                  <p>{invoice.signoff}</p>
-                  <small>{invoice.signer}</small>
+                  <span className="ledger-detail-icon"><FileText size={15} /></span>
+                  <div><span className="ledger-detail-kicker">Invoice amount</span><strong>{currency(invoice.amount)}</strong><small>{invoice.status}</small></div>
                 </div>
                 <button className="ledger-receipt-button" type="button" onClick={() => downloadPdfReceipt(invoice)}>
                   <ArrowDownToLine size={15} /> Download PDF Receipt
@@ -369,11 +274,19 @@ export default function Invoices() {
   });
 
   const counts = {
-    all: INVOICES.length,
-    paid: INVOICES.filter((invoice) => invoice.status === "Paid").length,
-    pending: INVOICES.filter((invoice) => invoice.status === "Pending Approval").length,
-    overdue: INVOICES.filter((invoice) => invoice.status === "Overdue").length,
+    all: invoices.length,
+    paid: invoices.filter((invoice) => invoice.status === "Paid").length,
+    pending: invoices.filter((invoice) => invoice.status === "Pending Approval").length,
+    overdue: invoices.filter((invoice) => invoice.status === "Overdue").length,
   };
+  const totalInvoiced = invoices.reduce((sum, invoice) => sum + (invoice.amount || 0), 0);
+  const pendingCollections = invoices.filter((invoice) => invoice.status === "Pending Approval" || invoice.status === "Overdue")
+    .reduce((sum, invoice) => sum + (invoice.amount || 0), 0);
+  const paidRevenue = invoices.filter((invoice) => invoice.status === "Paid")
+    .reduce((sum, invoice) => sum + (invoice.amount || 0), 0);
+  const periodLabel = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date());
+  const profileName = profile?.name || "Workspace member";
+  const profileInitials = profileName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
   return (
     <div className="invoice-ledger">
@@ -544,8 +457,8 @@ export default function Invoices() {
             <a href="#invoices" aria-current="page"><FileText size={13} /> Invoices</a>
           </nav>
           <div className="ledger-profile">
-            <span className="ledger-profile-avatar" aria-hidden="true">AM</span>
-            <span><p className="ledger-profile-name">Alex Morgan</p><p className="ledger-profile-role">Studio owner</p></span>
+            <span className="ledger-profile-avatar" aria-hidden="true">{profileInitials}</span>
+            <span><p className="ledger-profile-name">{profileName}</p><p className="ledger-profile-role">{profile?.role || "Workspace"}</p></span>
           </div>
         </header>
 
@@ -555,32 +468,32 @@ export default function Invoices() {
             <h1 id="ledger-page-title">Billing &amp; invoicing</h1>
             <p>Milestone payments, client approvals, and every dollar in view.</p>
           </div>
-          <button className="ledger-period-button" type="button" aria-label="Current ledger period November 2026">
-            <CalendarDays size={14} /> November 2026 <ChevronDown size={14} />
+          <button className="ledger-period-button" type="button" aria-label={`Current ledger period ${periodLabel}`}>
+            <CalendarDays size={14} /> {periodLabel} <ChevronDown size={14} />
           </button>
         </section>
 
         <section className="ledger-metrics" aria-label="Billing summary">
           <article className="ledger-metric-card">
             <div className="ledger-metric-top"><p className="ledger-metric-label">Total invoiced to date</p><span className="ledger-metric-icon is-navy"><FileText size={15} /></span></div>
-            <strong className="ledger-metric-value">$312,600</strong>
-            <div className="ledger-metric-foot"><span>Across 34 signed milestones</span><span className="ledger-metric-trend"><ArrowUpRight size={12} /> FY 2026</span></div>
+            <strong className="ledger-metric-value">{currency(totalInvoiced)}</strong>
+            <div className="ledger-metric-foot"><span>Across {invoices.length} invoice records</span><span className="ledger-metric-trend"><ArrowUpRight size={12} /> Database</span></div>
           </article>
           <article className="ledger-metric-card">
             <div className="ledger-metric-top"><p className="ledger-metric-label">Pending collections</p><span className="ledger-metric-icon"><CircleDollarSign size={16} /></span></div>
-            <strong className="ledger-metric-value">$36,250</strong>
-            <div className="ledger-metric-foot"><span>4 invoices in review or past due</span><span className="ledger-metric-trend ledger-metric-alert"><AlertCircle size={12} /> Action needed</span></div>
+            <strong className="ledger-metric-value">{currency(pendingCollections)}</strong>
+            <div className="ledger-metric-foot"><span>{counts.pending + counts.overdue} invoices in review or past due</span><span className="ledger-metric-trend ledger-metric-alert"><AlertCircle size={12} /> Action needed</span></div>
           </article>
           <article className="ledger-metric-card">
             <div className="ledger-metric-top"><p className="ledger-metric-label">Paid lifetime earnings</p><span className="ledger-metric-icon is-teal"><Wallet size={16} /></span></div>
-            <strong className="ledger-metric-value">$196,350</strong>
-            <div className="ledger-metric-foot"><span>Verified and transferred</span><span className="ledger-metric-trend"><CheckCircle2 size={12} /> On track</span></div>
+            <strong className="ledger-metric-value">{currency(paidRevenue)}</strong>
+            <div className="ledger-metric-foot"><span>Across {counts.paid} paid invoices</span><span className="ledger-metric-trend"><CheckCircle2 size={12} /> Recorded</span></div>
           </article>
         </section>
 
         <section className="ledger-table-card" id="invoices" aria-labelledby="ledger-table-title">
           <div className="ledger-table-toolbar">
-            <div className="ledger-toolbar-title"><h2 id="ledger-table-title">Invoice ledger</h2><span>{filteredInvoices.length} of {INVOICES.length} records</span></div>
+            <div className="ledger-toolbar-title"><h2 id="ledger-table-title">Invoice ledger</h2><span>{filteredInvoices.length} of {invoices.length} records</span></div>
             <div className="ledger-toolbar-controls">
               <div className="ledger-filter-group" role="group" aria-label="Filter invoices">
                 {FILTERS.map((filter) => (
@@ -623,9 +536,13 @@ export default function Invoices() {
               </thead>
               <tbody>
                 <AnimatePresence initial={false} mode="popLayout">
-                  {filteredInvoices.length > 0 ? invoiceRows : (
+                  {isLoading ? (
+                    <motion.tr key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><td className="ledger-empty-state" colSpan={7}><Loader2 className="inline size-4 animate-spin mr-2" />Loading invoice records...</td></motion.tr>
+                  ) : error ? (
+                    <motion.tr key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }}><td className="ledger-empty-state text-rose-600" colSpan={7} role="alert">{error}</td></motion.tr>
+                  ) : filteredInvoices.length > 0 ? invoiceRows : (
                     <motion.tr key="empty-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                      <td className="ledger-empty-state" colSpan={7}>No invoices match this search. Try another client or filter.</td>
+                      <td className="ledger-empty-state" colSpan={7}>{invoices.length === 0 ? "No active invoice records found for this project scope." : "No invoices match this search. Try another client or filter."}</td>
                     </motion.tr>
                   )}
                 </AnimatePresence>

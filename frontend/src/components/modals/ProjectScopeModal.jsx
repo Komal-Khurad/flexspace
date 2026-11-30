@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
+import './ProjectScopeModal.css';
 
 export default function ProjectScopeModal({ isOpen, onClose, onSubmit }) {
   const [clientName, setClientName] = useState('');
@@ -47,50 +48,50 @@ export default function ProjectScopeModal({ isOpen, onClose, onSubmit }) {
           <p className="dialog-description">Set up the core contract details. You can refine milestones and escrow terms with your client later.</p>
 
           <label>Corporate client
-            <input 
-              autoFocus 
-              value={clientName} 
-              onChange={(e) => setClientName(e.target.value)} 
-              placeholder="Company name" 
-              required 
+            <input
+              autoFocus
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
+              placeholder="Company name"
+              required
             />
           </label>
 
           <label>Project title
-            <input 
-              value={projectTitle} 
-              onChange={(e) => setProjectTitle(e.target.value)} 
-              placeholder="e.g. Customer portal redesign" 
-              required 
+            <input
+              value={projectTitle}
+              onChange={(e) => setProjectTitle(e.target.value)}
+              placeholder="e.g. Customer portal redesign"
+              required
             />
           </label>
 
           <div className="form-row">
             <label>Total scope budget
-              <input 
-                type="number" 
-                min="1" 
-                step="any" 
-                value={budget} 
-                onChange={(e) => setBudget(e.target.value)} 
-                placeholder="$ 0" 
-                required 
+              <input
+                type="number"
+                min="1"
+                step="any"
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+                placeholder="$ 0"
+                required
               />
             </label>
             <label>Initial escrow
-              <input 
-                value={formattedEscrow} 
-                readOnly 
-                aria-label="Initial escrow, estimated at half of the total scope" 
+              <input
+                value={formattedEscrow}
+                readOnly
+                aria-label="Initial escrow, estimated at half of the total scope"
               />
             </label>
           </div>
 
           <label>Next milestone
-            <input 
-              defaultValue="Discovery and stakeholder interviews"
-              placeholder="e.g. Discovery and stakeholder interviews" 
-              required 
+            <input
+              // defaultValue="Discovery and stakeholder interviews"
+              placeholder="e.g. Discovery and stakeholder interviews"
+              required
             />
           </label>
 

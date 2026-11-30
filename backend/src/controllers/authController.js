@@ -14,6 +14,9 @@ const register = async (req, res, next) => {
     if (!name || !email || !password) {
       return res.status(400).json({ status: "error", message: "Please provide name, email, and password" });
     }
+    if (role && !["StudioOwner", "Client"].includes(role)) {
+      return res.status(400).json({ status: "error", message: "Role must be StudioOwner or Client" });
+    }
 
     const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {

@@ -45,19 +45,27 @@ const getProjectById = async (req, res, next) => {
 const updateProjectProgress = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { milestoneId, milestoneStatus } = req.body;
+    const { milestoneId, milestoneStatus } = req.body || {};
     if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ status: "error", message: "Invalid ID format" });
+    if (!mongoose.Types.ObjectId.isValid(milestoneId)) return res.status(400).json({ status: "error", message: "A valid milestoneId is required" });
+    if (!['Pending', 'InProgress', 'Completed'].includes(milestoneStatus)) {
+      return res.status(400).json({ status: "error", message: "milestoneStatus must be Pending, InProgress, or Completed" });
+    }
     const project = await Project.findById(id);
     if (!project) return res.status(404).json({ status: "error", message: "Project not found" });
-    if (milestoneId) {
-      const milestone = project.milestones.id(milestoneId);
-      if (!milestone) return res.status(404).json({ status: "error", message: "Milestone not found" });
-      if (milestoneStatus) milestone.status = milestoneStatus;
-    }
+    const milestone = project.milestones.id(milestoneId);
+    if (!milestone) return res.status(404).json({ status: "error", message: "Milestone not found" });
+    milestone.status = milestoneStatus;
     if (project.milestones && project.milestones.length > 0) {
       const completedCount = project.milestones.filter(m => m.status === 'Completed').length;
       project.progress = Math.round((completedCount / project.milestones.length) * 100);
-      if (project.progress === 100) project.status = 'Completed';
+      if (project.progress === 100) {
+        project.status = 'Completed';
+        project.category = 'completed';
+      } else if (project.status === 'Completed') {
+        project.status = 'Active';
+        project.category = 'active';
+      }
     }
     await project.save();
     res.status(200).json({ status: "success", data: project, message: "Project updated successfully" });

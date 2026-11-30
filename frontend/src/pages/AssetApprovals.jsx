@@ -1,60 +1,140 @@
-import React, { useState } from "react"
+import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  ArrowUpRight,
   Check,
   CheckCheck,
+  Loader2,
   MessageCircle,
   MousePointer2,
   Plus,
   Sparkles,
 } from "lucide-react"
 
-const INITIAL_THREADS = [
-  {
-    id: 1,
-    x: 68,
-    y: 35,
-    reviewer: "Maya Chen",
-    initials: "MC",
-    timestamp: "Today, 10:24 AM",
-    comment: "Could we give the campaign title a little more breathing room?",
-    resolved: false,
-  },
-  {
-    id: 2,
-    x: 29,
-    y: 72,
-    reviewer: "Jordan Lee",
-    initials: "JL",
-    timestamp: "Today, 9:42 AM",
-    comment: "Love the color direction. Can we align the CTA with this edge?",
-    resolved: false,
-  },
-]
-
 const clampPercent = (value) => Math.min(96, Math.max(4, value))
 
+const normalizeThread = (thread) => {
+  const comment = thread.comments?.[thread.comments.length - 1];
+  const reviewer = comment?.authorName || thread.authorId?.name || "Reviewer";
+  const timestamp = comment?.createdAt || thread.createdAt;
+
+  return {
+    id: String(thread._id),
+    assetReviewId: String(thread.assetReviewId),
+    x: thread.pinLocation.x,
+    y: thread.pinLocation.y,
+    reviewer,
+    initials: reviewer.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase(),
+    timestamp: timestamp ? new Date(timestamp).toLocaleString() : "Time unavailable",
+    comment: comment?.text || "",
+    resolved: Boolean(thread.isResolved),
+  };
+};
+
 export default function AssetApprovals() {
-  const [threads, setThreads] = useState(INITIAL_THREADS)
-  const [selectedThreadId, setSelectedThreadId] = useState(1)
-  const [drafts, setDrafts] = useState({})
-  const openCount = threads.filter((thread) => !thread.resolved).length
+  const [projects, setProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [assets, setAssets] = useState([]);
+  const [selectedAssetId, setSelectedAssetId] = useState("");
+  const [threads, setThreads] = useState([]);
+  const [draftPins, setDraftPins] = useState([]);
+  const [selectedThreadId, setSelectedThreadId] = useState(null);
+  const [drafts, setDrafts] = useState({});
+  const [isLoadingProjects, setIsLoadingProjects] = useState(true);
+  const [isLoadingAssets, setIsLoadingAssets] = useState(false);
+  const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState(null);
+  const selectedAsset = assets.find((asset) => String(asset._id) === selectedAssetId);
+  const visibleThreads = [...threads, ...draftPins];
+  const openCount = visibleThreads.filter((thread) => !thread.resolved).length;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const fetchProjects = async () => {
+      try {
+        const token = localStorage.getItem("flexspace_token");
+        const response = await fetch("http://localhost:5000/api/projects", {
+          signal: controller.signal,
+          headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Failed to fetch projects");
+        if (!Array.isArray(result.data)) throw new Error("The projects response was not a list.");
+        setProjects(result.data);
+        setSelectedProjectId(result.data[0] ? String(result.data[0]._id) : "");
+      } catch (fetchError) {
+        if (fetchError.name !== "AbortError") {
+          console.error(fetchError);
+          setError(fetchError.message || "Failed to load projects.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoadingProjects(false);
+      }
+    };
+
+    fetchProjects();
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedProjectId) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const fetchAssets = async () => {
+      setIsLoadingAssets(true);
+      setError(null);
+      setAssets([]);
+      setSelectedAssetId("");
+      setThreads([]);
+      setDraftPins([]);
+      setSelectedThreadId(null);
+      setDrafts({});
+      try {
+        const token = localStorage.getItem("flexspace_token");
+        const response = await fetch(`http://localhost:5000/api/assets/${selectedProjectId}`, {
+          signal: controller.signal,
+          headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Failed to fetch asset reviews");
+        if (!Array.isArray(result.data)) throw new Error("The asset review response was not a list.");
+        setAssets(result.data);
+        const firstAsset = result.data[0];
+        setSelectedAssetId(firstAsset ? String(firstAsset._id) : "");
+        const loadedThreads = firstAsset?.threads?.map(normalizeThread) || [];
+        setThreads(loadedThreads);
+        setSelectedThreadId(loadedThreads[0]?.id || null);
+      } catch (fetchError) {
+        if (fetchError.name !== "AbortError") {
+          console.error(fetchError);
+          setError(fetchError.message || "Failed to load asset reviews.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoadingAssets(false);
+      }
+    };
+
+    fetchAssets();
+    return () => controller.abort();
+  }, [selectedProjectId]);
 
   const addThreadAt = (x, y) => {
-    const id = Math.max(0, ...threads.map((thread) => thread.id)) + 1
+    if (!selectedAsset) return;
+    const id = `draft-${Date.now()}`;
     const newThread = {
       id,
       x: clampPercent(x),
       y: clampPercent(y),
       reviewer: "You",
       initials: "YO",
-      timestamp: "Just now",
+      timestamp: "New pin",
       comment: "",
       resolved: false,
+      isDraft: true,
     }
 
-    setThreads((current) => [...current, newThread])
+    setDraftPins((current) => [...current, newThread])
     setDrafts((current) => ({ ...current, [id]: "" }))
     setSelectedThreadId(id)
   }
@@ -72,32 +152,83 @@ export default function AssetApprovals() {
     setDrafts((current) => ({ ...current, [id]: value }))
   }
 
-  const postFeedback = (id) => {
+  const postFeedback = async (id) => {
     const comment = (drafts[id] || "").trim()
-    if (!comment) return
-
-    setThreads((current) =>
-      current.map((thread) =>
-        thread.id === id ? { ...thread, comment } : thread,
-      ),
-    )
-    setDrafts((current) => {
-      const next = { ...current }
-      delete next[id]
-      return next
-    })
+    const draftPin = draftPins.find((thread) => thread.id === id);
+    if (!comment || !draftPin || !selectedAsset) return;
+    setActionError(null);
+    try {
+      const token = localStorage.getItem("flexspace_token");
+      const storedUser = JSON.parse(localStorage.getItem("flexspace_user") || "null");
+      const response = await fetch("http://localhost:5000/api/assets/threads", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          assetReviewId: selectedAsset._id,
+          authorId: storedUser?.id,
+          authorName: storedUser?.name || "Workspace member",
+          text: comment,
+          revisionNumber: selectedAsset.currentRevision,
+          pinLocation: { x: draftPin.x, y: draftPin.y },
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Failed to post feedback");
+      setThreads((current) => [...current, normalizeThread(result.data)]);
+      setDraftPins((current) => current.filter((thread) => thread.id !== id));
+      setSelectedThreadId(String(result.data._id));
+      setDrafts((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
+    } catch (postError) {
+      console.error(postError);
+      setActionError(postError.message || "Failed to post feedback.");
+    }
   }
 
-  const resolvePin = (id) => {
-    setThreads((current) => current.filter((thread) => thread.id !== id))
-    if (selectedThreadId === id) {
-      const remaining = threads.filter((thread) => thread.id !== id)
-      if (remaining.length > 0) {
-        setSelectedThreadId(remaining[0].id)
-      } else {
-        setSelectedThreadId(null)
-      }
+  const resolvePin = async (thread) => {
+    if (thread.isDraft) {
+      setDraftPins((current) => current.filter((item) => item.id !== thread.id));
+      setSelectedThreadId(threads[0]?.id || null);
+      return;
     }
+    setActionError(null);
+    try {
+      const token = localStorage.getItem("flexspace_token");
+      const response = await fetch(`http://localhost:5000/api/assets/threads/${thread.id}/resolve`, {
+        method: "PATCH",
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Failed to update feedback thread");
+      const updatedThread = normalizeThread(result.data);
+      setThreads((current) => current.map((item) => item.id === thread.id ? updatedThread : item));
+    } catch (resolveError) {
+      console.error(resolveError);
+      setActionError(resolveError.message || "Failed to update feedback thread.");
+    }
+  }
+
+  const selectProject = (event) => {
+    setSelectedProjectId(event.target.value);
+    setActionError(null);
+  }
+
+  const selectAsset = (event) => {
+    const assetId = event.target.value;
+    const asset = assets.find((item) => String(item._id) === assetId);
+    const loadedThreads = asset?.threads?.map(normalizeThread) || [];
+    setSelectedAssetId(assetId);
+    setThreads(loadedThreads);
+    setDraftPins([]);
+    setSelectedThreadId(loadedThreads[0]?.id || null);
+    setDrafts({});
+    setActionError(null);
   }
 
   return (
@@ -136,13 +267,6 @@ export default function AssetApprovals() {
         .approval-topbar-right { display: flex; align-items: center; gap: 14px; color: var(--board-muted); font-size: 12px; }
         .approval-online { display: flex; align-items: center; gap: 7px; }
         .approval-online-dot { width: 7px; height: 7px; border-radius: 50%; background: #4F46E5; box-shadow: 0 0 0 3px #eeedff; }
-        .approval-avatar-stack { display: flex; padding-left: 7px; }
-        .approval-avatar-stack span {
-          display: grid; place-items: center; width: 28px; height: 28px; margin-left: -7px;
-          border: 2px solid #FAFAFA; border-radius: 50%; background: #e5e6fc; color: var(--board-ink);
-          font-size: 9px; font-weight: 750;
-        }
-        .approval-avatar-stack span:last-child { background: var(--board-ink); color: #fff; }
         .approval-intro { display: flex; align-items: end; justify-content: space-between; gap: 22px; padding: 30px 0 25px; }
         .approval-eyebrow { margin: 0 0 9px; color: var(--board-indigo); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
         .approval-intro h1 { margin: 0; font-size: clamp(28px, 4vw, 38px); line-height: 1.05; letter-spacing: -.055em; }
@@ -152,6 +276,11 @@ export default function AssetApprovals() {
           border-radius: 999px; background: #fff; color: var(--board-ink); font-size: 11px; font-weight: 650; white-space: nowrap;
         }
         .approval-project-pill svg { color: var(--board-indigo); }
+        .approval-project-pill select, .approval-asset-select {
+          max-width: min(44vw, 260px); border: 0; outline: 0; background: transparent; color: inherit;
+          font: inherit; text-overflow: ellipsis; cursor: pointer;
+        }
+        .approval-asset-select { max-width: min(42vw, 220px); padding: 7px 9px; border-radius: 8px; background: #f5f5fa; color: #626b7f; font-size: 10px; font-weight: 650; }
         .approval-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
         @media (min-width: 1024px) {
           .approval-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
@@ -182,26 +311,8 @@ export default function AssetApprovals() {
         .approval-artwork-stage::before, .approval-artwork-stage::after { position: absolute; content: ""; border: 1px solid rgba(13,21,39,.07); border-radius: 50%; pointer-events: none; }
         .approval-artwork-stage::before { width: 500px; height: 500px; }
         .approval-artwork-stage::after { width: 620px; height: 620px; }
-        .approval-campaign-art {
-          position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between;
-          width: min(58%, 340px); height: 380px; padding: 22px 24px 20px; overflow: hidden; border-radius: 5px;
-          background: var(--board-ink); color: #fff; box-shadow: 0 22px 60px rgba(13,21,39,.2); user-select: none;
-        }
-        .approval-art-top, .approval-art-bottom { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; }
-        .approval-art-brand { font-size: 9px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
-        .approval-art-index { color: rgba(255,255,255,.55); font-size: 9px; letter-spacing: .12em; }
-        .approval-art-copy { position: relative; z-index: 2; margin-top: auto; margin-bottom: 10px; }
-        .approval-art-kicker { margin: 0 0 11px; color: #c9c7ff; font-size: 9px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
-        .approval-art-title { max-width: 260px; margin: 0; font-size: clamp(36px, 4.5vw, 54px); font-weight: 760; line-height: .84; letter-spacing: -.085em; }
-        .approval-art-title em { color: #9b94ff; font-style: normal; }
-        .approval-art-shape { position: absolute; top: 18%; right: 8%; width: 140px; height: 140px; border: 1px solid rgba(225,223,255,.7); border-radius: 50%; }
-        .approval-art-shape::before, .approval-art-shape::after { position: absolute; content: ""; border: 1px solid rgba(225,223,255,.58); border-radius: 50%; }
-        .approval-art-shape::before { inset: 14px; }
-        .approval-art-shape::after { inset: 29px; }
-        .approval-art-core { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; background: #4F46E5; box-shadow: 0 0 35px rgba(79,70,229,.5); }
-        .approval-art-orbit { position: absolute; top: 8px; left: 66px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,.12); }
-        .approval-art-caption { max-width: 165px; margin: 0; color: rgba(255,255,255,.63); font-size: 9px; line-height: 1.6; }
-        .approval-art-stamp { padding: 8px 9px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; color: #fff; font-size: 8px; font-weight: 700; letter-spacing: .1em; white-space: nowrap; }
+        .approval-asset-image { position: relative; z-index: 1; max-width: 92%; max-height: 92%; object-fit: contain; border-radius: 5px; box-shadow: 0 22px 60px rgba(13,21,39,.16); }
+        .approval-canvas-empty { position: relative; z-index: 1; max-width: 80%; color: var(--board-muted); font-size: 12px; text-align: center; }
         .approval-pin-position { position: absolute; z-index: 5; transform: translate(-50%, -50%); pointer-events: none; }
         .approval-pin-position.is-selected { z-index: 6; }
         .approval-pin {
@@ -253,11 +364,6 @@ export default function AssetApprovals() {
           .approval-project-pill { padding: 8px 11px; }
           .approval-canvas-card, .approval-sidebar { padding: 14px; }
           .approval-artwork-stage { min-height: 320px; }
-          .approval-campaign-art { width: min(72%, 280px); height: 290px; padding: 17px 16px 15px; }
-          .approval-art-title { font-size: 38px; }
-          .approval-art-shape { top: 18%; right: 7%; width: 110px; height: 110px; }
-          .approval-art-core { width: 34px; height: 34px; }
-          .approval-art-orbit { left: 48px; }
         }
       `}</style>
 
@@ -270,23 +376,26 @@ export default function AssetApprovals() {
             <span className="approval-brand-context">Client portal</span>
           </a>
           <div className="approval-topbar-right">
-            <span className="approval-online"><span className="approval-online-dot" /> Live review</span>
-            <div className="approval-avatar-stack" aria-label="Review team: Maya Chen, Jordan Lee, Alex Morgan">
-              <span aria-hidden="true">MC</span>
-              <span aria-hidden="true">JL</span>
-              <span aria-hidden="true">AM</span>
-            </div>
+            <span className="approval-online"><span className="approval-online-dot" /> Database-backed review</span>
           </div>
         </header>
 
         <section className="approval-intro" aria-labelledby="approval-page-title">
           <div>
-            <p className="approval-eyebrow">Studio workspace / approvals</p>
+            <p className="approval-eyebrow">Workspace / approvals</p>
             <h1 id="approval-page-title">Visual asset approvals</h1>
-            <p>Review the latest creative and keep every note right where it belongs.</p>
+            <p>Review assets and feedback loaded from your project workspace.</p>
           </div>
-          <div className="approval-project-pill"><Sparkles size={14} /> Northstar Retail <ArrowUpRight size={13} /></div>
+          <label className="approval-project-pill">
+            <Sparkles size={14} />
+            <select aria-label="Select project for asset review" value={selectedProjectId} onChange={selectProject} disabled={isLoadingProjects || projects.length === 0}>
+              {projects.length === 0 && <option value="">{isLoadingProjects ? "Loading projects..." : "No projects found"}</option>}
+              {projects.map((project) => <option key={project._id} value={project._id}>{project.client} · {project.title}</option>)}
+            </select>
+          </label>
         </section>
+        {error && <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700" role="alert">{error}</p>}
+        {actionError && <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700" role="alert">{actionError}</p>}
 
         {/* Fixed Height Container with overflow-hidden */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 approval-grid h-[calc(100vh-180px)] overflow-hidden">
@@ -297,35 +406,28 @@ export default function AssetApprovals() {
               <div className="approval-surface-heading shrink-0">
                 <div>
                   <p className="approval-eyebrow">Asset preview</p>
-                  <h2>Spring launch / key visual</h2>
+                  <h2>{selectedAsset?.assetName || "Select an asset review"}</h2>
                 </div>
                 <div className="approval-heading-actions">
-                  <span className="approval-revision">Revision 08</span>
-                  <button className="approval-icon-button" type="button" aria-label="Add a feedback pin at the center of the artwork" onClick={() => addThreadAt(50, 50)}>
+                  {assets.length > 1 && <select className="approval-asset-select" aria-label="Select asset" value={selectedAssetId} onChange={selectAsset}>{assets.map((asset) => <option key={asset._id} value={asset._id}>{asset.assetName}</option>)}</select>}
+                  {selectedAsset && <span className="approval-revision">Revision {selectedAsset.currentRevision}</span>}
+                  <button className="approval-icon-button" type="button" aria-label="Add a feedback pin at the center of the artwork" disabled={!selectedAsset} onClick={() => addThreadAt(50, 50)}>
                     <Plus size={16} />
                   </button>
                 </div>
               </div>
 
-              <p className="approval-instruction shrink-0"><MousePointer2 size={14} /> Click anywhere on the artwork to leave feedback</p>
+              <p className="approval-instruction shrink-0"><MousePointer2 size={14} /> {selectedAsset ? "Click anywhere on the artwork to leave feedback" : "Choose a project with an asset review to begin"}</p>
 
-              <div className="approval-artwork-stage flex-1 min-h-0 relative my-auto" onClick={handleCanvasClick} aria-label="Interactive design canvas">
-                <div className="approval-campaign-art" aria-hidden="true">
-                  <div className="approval-art-top">
-                    <span className="approval-art-brand">Northstar / Studio</span>
-                    <span className="approval-art-index">SPRING 26</span>
-                  </div>
-                  <div className="approval-art-shape"><span className="approval-art-core" /><span className="approval-art-orbit" /></div>
-                  <div className="approval-art-copy">
-                    <p className="approval-art-kicker">A new season of possibility</p>
-                    <h3 className="approval-art-title">MAKE<br />ROOM<br /><em>TO BLOOM.</em></h3>
-                  </div>
-                  <div className="approval-art-bottom">
-                    <p className="approval-art-caption">A little more room for wonder. Made for the everyday extraordinary.</p>
-                    <span className="approval-art-stamp">DROP 04  APR 18</span>
-                  </div>
-                </div>
-                {threads.map((thread) => (
+              <div className="approval-artwork-stage flex-1 min-h-0 relative my-auto" onClick={selectedAsset ? handleCanvasClick : undefined} aria-label="Interactive design canvas">
+                {(isLoadingProjects || isLoadingAssets) ? (
+                  <p className="approval-canvas-empty"><Loader2 className="inline size-5 animate-spin mr-2" />Loading asset reviews...</p>
+                ) : selectedAsset?.fileUrl ? (
+                  <img className="approval-asset-image" src={selectedAsset.fileUrl} alt={selectedAsset.assetName} />
+                ) : (
+                  <p className="approval-canvas-empty">{selectedAsset ? "No preview file is available for this asset." : "No asset reviews found for this project."}</p>
+                )}
+                {visibleThreads.filter((thread) => !thread.resolved).map((thread, index) => (
                   <span
                     key={thread.id}
                     className={`approval-pin-position${selectedThreadId === thread.id ? " is-selected" : ""}`}
@@ -339,22 +441,22 @@ export default function AssetApprovals() {
                       whileHover={{ scale: 1.12 }}
                       whileTap={{ scale: 0.92 }}
                       transition={{ type: "spring", stiffness: 520, damping: 27 }}
-                      aria-label={`Select feedback pin ${thread.id}`}
+                      aria-label={`Select feedback pin ${index + 1}`}
                       aria-pressed={selectedThreadId === thread.id}
                       onClick={(event) => {
                         event.stopPropagation()
                         setSelectedThreadId(thread.id)
                       }}
                     >
-                      {thread.id}
+                      {index + 1}
                     </motion.button>
                   </span>
                 ))}
               </div>
 
               <div className="approval-canvas-footer shrink-0">
-                <span><MessageCircle size={13} /> {threads.length} active {threads.length === 1 ? "thread" : "threads"}</span>
-                <span>1200  1500 px</span>
+                <span><MessageCircle size={13} /> {openCount} open {openCount === 1 ? "thread" : "threads"}</span>
+                <span>{selectedAsset?.status || "No asset selected"}</span>
               </div>
             </div>
           </section>
@@ -365,7 +467,7 @@ export default function AssetApprovals() {
               <div>
                 <p className="approval-eyebrow">Review threads</p>
                 <h2 id="approval-feedback-title" className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  Feedback <span className="approval-thread-count">{threads.length}</span>
+                  Feedback <span className="approval-thread-count">{visibleThreads.length}</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">Notes stay connected to the exact detail.</p>
               </div>
@@ -375,13 +477,20 @@ export default function AssetApprovals() {
             {/* Independent Scroll Container */}
             <div className="approval-thread-list flex-1 min-h-0 overflow-y-auto pr-2 space-y-3 pt-3">
               <AnimatePresence initial={false}>
-                {threads.length === 0 ? (
+                {(isLoadingProjects || isLoadingAssets) ? (
+                  <p className="text-center py-10 text-xs text-slate-500"><Loader2 className="inline size-4 animate-spin mr-2" />Loading feedback threads...</p>
+                ) : !selectedAsset ? (
                   <div className="text-center py-12 px-4">
-                    <p className="text-sm font-semibold text-slate-700">All feedback resolved!</p>
-                    <p className="text-xs text-slate-400 mt-1">Click anywhere on the artwork canvas to add a new review pin.</p>
+                    <p className="text-sm font-semibold text-slate-700">No asset review selected</p>
+                    <p className="text-xs text-slate-400 mt-1">Select a project with an asset review to view feedback.</p>
+                  </div>
+                ) : visibleThreads.length === 0 ? (
+                  <div className="text-center py-12 px-4">
+                    <p className="text-sm font-semibold text-slate-700">No feedback threads yet.</p>
+                    <p className="text-xs text-slate-400 mt-1">Click anywhere on the artwork canvas to add a review pin.</p>
                   </div>
                 ) : (
-                  [...threads].reverse().map((thread) => (
+                  [...visibleThreads].reverse().map((thread, index) => (
                     <motion.article
                       key={thread.id}
                       layout
@@ -398,12 +507,12 @@ export default function AssetApprovals() {
                           <p className="approval-reviewer-name">{thread.reviewer}</p>
                           <p className="approval-timestamp">{thread.timestamp}</p>
                         </div>
-                        <span className="approval-thread-number"><MessageCircle size={12} /> Pin {thread.id}</span>
+                        <span className="approval-thread-number"><MessageCircle size={12} /> Pin {visibleThreads.length - index}</span>
                       </div>
 
                       {thread.comment ? (
                         <p className="approval-comment">{thread.comment}</p>
-                      ) : (
+                      ) : thread.isDraft ? (
                         <div onClick={(event) => event.stopPropagation()} className="mt-2">
                           <label className="approval-draft-label" htmlFor={`approval-draft-${thread.id}`}>Add feedback for this spot</label>
                           <textarea
@@ -418,6 +527,8 @@ export default function AssetApprovals() {
                             <MessageCircle size={13} /> Post feedback
                           </button>
                         </div>
+                      ) : (
+                        <p className="approval-comment text-slate-400">This thread has no comment text.</p>
                       )}
 
                       <button
@@ -425,11 +536,11 @@ export default function AssetApprovals() {
                         className="approval-resolve-button mt-3"
                         onClick={(event) => {
                           event.stopPropagation()
-                          resolvePin(thread.id)
+                          resolvePin(thread)
                         }}
                       >
                         <Check size={14} />
-                        Resolve & Remove Pin
+                        {thread.resolved ? "Reopen Thread" : "Resolve & Remove Pin"}
                       </button>
                     </motion.article>
                   ))
@@ -438,7 +549,7 @@ export default function AssetApprovals() {
             </div>
 
             <p className="approval-sidebar-footnote shrink-0 pt-3 border-t border-slate-100 mt-2">
-              <CheckCheck size={13} /> Resolving a thread cleans up its review pin instantly.
+              <CheckCheck size={13} /> Resolved feedback stays in the review history and can be reopened.
             </p>
           </aside>
 

@@ -50,14 +50,36 @@ const getAssetReview = async (req, res, next) => {
 // POST /api/assets/threads -> Places a new pin comment thread with coordinates
 const createFeedbackThread = async (req, res, next) => {
   try {
-    const { assetReviewId, authorId, authorName, text, revisionNumber, pinLocation } = req.body;
+    const { assetReviewId, authorId, authorName, text, revisionNumber, pinLocation } = req.body || {};
 
-    if (!assetReviewId || !pinLocation || typeof pinLocation.x !== 'number' || typeof pinLocation.y !== 'number') {
-      return res.status(400).json({ status: "error", message: "Missing required fields: assetReviewId, pinLocation (x, y)" });
+    if (!mongoose.Types.ObjectId.isValid(assetReviewId)) {
+      return res.status(400).json({ status: "error", message: "A valid assetReviewId is required" });
     }
 
-    if (!text || !text.trim()) {
+    if (
+      !pinLocation ||
+      typeof pinLocation !== "object" ||
+      Array.isArray(pinLocation) ||
+      !Number.isFinite(pinLocation.x) ||
+      !Number.isFinite(pinLocation.y) ||
+      pinLocation.x < 0 ||
+      pinLocation.x > 100 ||
+      pinLocation.y < 0 ||
+      pinLocation.y > 100
+    ) {
+      return res.status(400).json({ status: "error", message: "pinLocation.x and pinLocation.y must be percentages between 0 and 100" });
+    }
+
+    if (typeof text !== "string" || !text.trim()) {
       return res.status(400).json({ status: "error", message: "Comment text is required" });
+    }
+
+    if (authorId && !mongoose.Types.ObjectId.isValid(authorId)) {
+      return res.status(400).json({ status: "error", message: "Invalid authorId format" });
+    }
+
+    if (revisionNumber !== undefined && (!Number.isInteger(revisionNumber) || revisionNumber < 1)) {
+      return res.status(400).json({ status: "error", message: "revisionNumber must be a positive integer" });
     }
 
     const asset = await AssetReview.findById(assetReviewId);
@@ -67,12 +89,12 @@ const createFeedbackThread = async (req, res, next) => {
 
     const newThread = new FeedbackThread({
       assetReviewId,
-      authorId: authorId && mongoose.Types.ObjectId.isValid(authorId) ? authorId : undefined,
-      revisionNumber: revisionNumber || asset.currentRevision,
+      authorId,
+      revisionNumber: revisionNumber === undefined ? asset.currentRevision : revisionNumber,
       pinLocation,
       comments: [
         {
-          authorName: authorName || "Alex Morgan",
+          authorName: typeof authorName === "string" && authorName.trim() ? authorName.trim() : "Workspace member",
           text: text.trim()
         }
       ]

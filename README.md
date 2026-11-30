@@ -78,7 +78,7 @@ Follow these steps to set up FlexSpace locally on your machine.
 
 ### Prerequisites
 - **Node.js** (v18+ recommended)
-- **MongoDB** (Local instance running on `mongodb://localhost:2001/flexspace` or MongoDB Atlas URI)
+- **MongoDB** (Local instance running on `mongodb://127.0.0.1:27017/flexspace` or MongoDB Atlas URI)
 
 ---
 
@@ -102,7 +102,7 @@ npm install
 Create a `.env` file inside `backend/` with the following variables:
 ```env
 PORT=5000
-MONGODB_URI=mongodb://localhost:2001/flexspace
+MONGODB_URI=mongodb://127.0.0.1:27017/flexspace
 JWT_SECRET=dev_secret_super_secure_key_12345
 NODE_ENV=development
 ```
