@@ -355,28 +355,28 @@ export default function Invoices() {
         .ledger-search input::placeholder { color: #8a91a1; }
         .ledger-table-scroll { width: 100%; overflow-x: auto; }
         .ledger-table { width: 100%; min-width: 1010px; border-collapse: separate; border-spacing: 0; text-align: left; }
-        .ledger-table thead th { height: 41px; padding: 0 11px; background: var(--ledger-ink); color: rgba(255,255,255,.77); font-size: 8px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
+        .ledger-table thead th { height: 45px; padding: 0 16px; background: var(--ledger-ink); color: rgba(255,255,255,.77); font-size: 10px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; }
         .ledger-table thead th:first-child { padding-left: 18px; }
-        .ledger-table thead th:last-child { padding-right: 18px; }
+        .ledger-table thead th:last-child { position: relative; padding-right: 18px; }
         .ledger-table tbody tr.ledger-invoice-row { cursor: pointer; outline: none; transition: background .15s ease; }
         .ledger-table tbody tr.ledger-invoice-row:hover, .ledger-table tbody tr.ledger-invoice-row:focus-visible, .ledger-table tbody tr.ledger-row-expanded { background: #fbfbfe; }
         .ledger-table tbody tr.ledger-invoice-row:focus-visible { box-shadow: inset 0 0 0 2px rgba(79,70,229,.5); }
-        .ledger-table tbody td { height: 69px; padding: 10px 11px; border-bottom: 1px solid #eff0f3; color: var(--ledger-ink); font-size: 10px; vertical-align: middle; }
+        .ledger-table tbody td { height: 76px; padding: 12px 16px; border-bottom: 1px solid #eff0f3; color: #334155; font-size: 13px; vertical-align: middle; }
         .ledger-table tbody td:first-child { padding-left: 18px; }
         .ledger-table tbody td:last-child { padding-right: 18px; }
         .ledger-id-cell, .ledger-client-cell { display: flex; align-items: center; gap: 9px; min-width: 0; }
         .ledger-invoice-icon { display: grid; place-items: center; flex: 0 0 auto; width: 29px; height: 29px; border: 1px solid var(--ledger-line); border-radius: 9px; background: #fff; color: var(--ledger-indigo); }
-        .ledger-id-cell strong, .ledger-client-cell strong { display: block; color: var(--ledger-ink); font-size: 9px; font-weight: 750; white-space: nowrap; }
-        .ledger-id-cell small, .ledger-client-cell small { display: block; margin-top: 4px; color: var(--ledger-muted); font-size: 8px; white-space: nowrap; }
+        .ledger-id-cell strong, .ledger-client-cell strong { display: block; color: #334155; font-size: 13px; font-weight: 500; letter-spacing: .025em; white-space: nowrap; }
+        .ledger-id-cell small, .ledger-client-cell small { display: block; margin-top: 4px; color: #334155; font-size: 12px; white-space: nowrap; }
         .ledger-client-mark { display: grid; place-items: center; flex: 0 0 auto; width: 29px; height: 29px; border-radius: 9px; background: #eef0f8; color: #39435a; font-size: 8px; font-weight: 800; }
         .ledger-client-cell .ledger-deposit-line { color: var(--ledger-teal); font-weight: 700; }
-        .ledger-milestone { display: block; max-width: 170px; color: #374056; font-size: 9px; font-weight: 600; line-height: 1.45; }
-        .ledger-due-date { display: inline-flex; align-items: flex-start; gap: 6px; color: #495267; font-size: 9px; white-space: nowrap; }
+        .ledger-milestone { display: block; max-width: 170px; color: #334155; font-size: 13px; font-weight: 500; letter-spacing: .025em; line-height: 1.45; }
+        .ledger-due-date { display: inline-flex; align-items: flex-start; gap: 6px; color: #334155; font-size: 13px; font-weight: 500; letter-spacing: .025em; white-space: nowrap; }
         .ledger-due-date svg { margin-top: 1px; color: #80889a; }
         .ledger-due-date small { display: block; margin-top: 4px; color: #b54747; font-size: 8px; font-weight: 750; }
         .ledger-due-date.ledger-date-overdue { color: #9e3f43; font-weight: 700; }
         .ledger-due-date.ledger-date-overdue svg { color: #b54747; }
-        .ledger-amount { font-size: 10px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+        .ledger-amount { color: #334155; font-size: 13px; font-weight: 500; letter-spacing: .025em; white-space: nowrap; }
         .ledger-status { display: inline-flex; align-items: center; gap: 5px; min-height: 25px; padding: 5px 8px; border-radius: 999px; font-size: 8px; font-weight: 750; white-space: nowrap; }
         .ledger-status-paid { background: #e9f7f5; color: #0b7d74; }
         .ledger-status-pending { background: #efefff; color: #4F46E5; }
@@ -444,6 +444,13 @@ export default function Invoices() {
         .dark .invoice-ledger .ledger-due-date,
         .dark .invoice-ledger .ledger-task-hours,
         .dark .invoice-ledger .ledger-subtotal { color: #cbd5e1 !important; }
+        .dark .invoice-ledger .ledger-id-cell strong,
+        .dark .invoice-ledger .ledger-client-cell strong,
+        .dark .invoice-ledger .ledger-id-cell small,
+        .dark .invoice-ledger .ledger-client-cell small,
+        .dark .invoice-ledger .ledger-milestone,
+        .dark .invoice-ledger .ledger-due-date,
+        .dark .invoice-ledger .ledger-amount { color: #e2e8f0 !important; }
         .dark .invoice-ledger .ledger-client-mark { background: #1e293b; }
         .dark .invoice-ledger .ledger-filter-button[aria-pressed="true"] { background: #4f46e5; color: #fff !important; }
         .dark .invoice-ledger .ledger-table thead th { background: #020617; }

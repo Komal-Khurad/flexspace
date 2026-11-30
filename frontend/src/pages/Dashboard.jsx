@@ -130,18 +130,18 @@ export default function Dashboard() {
 
 
   return (
-    <div className="dashboard-overview p-6 space-y-6">
+    <div className="dashboard-overview space-y-6 p-4 sm:p-6 md:p-8 lg:p-10">
       {/* Page Title & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Workspace Dashboard</h1>
           <p className="text-sm text-slate-500 mt-0.5">Welcome back, {dashboardData?.user?.name || "there"}. Here is your client studio overview.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={handleExportReport} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+          <button type="button" onClick={handleExportReport} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 sm:w-auto">
             Export Report
           </button>
-          <button type="button" onClick={() => setIsProjectModalOpen(true)} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500">
+          <button type="button" onClick={() => setIsProjectModalOpen(true)} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500 sm:w-auto">
             + New Project Scope
           </button>
         </div>

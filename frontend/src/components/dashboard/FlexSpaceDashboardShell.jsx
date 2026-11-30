@@ -17,6 +17,7 @@ import {
   LayoutGrid,
   Loader2,
   LogOut,
+  Menu,
   ReceiptText,
   Search,
   Settings2,
@@ -160,7 +161,7 @@ export function FlexSpaceDashboardShell({ children }) {
           <motion.button
             type="button"
             aria-label="Close navigation"
-            className="fixed inset-0 z-40 bg-[#091020]/55 backdrop-blur-[2px] md:hidden"
+            className="fixed inset-0 z-40 bg-[#091020]/55 backdrop-blur-[2px] lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -174,7 +175,7 @@ export function FlexSpaceDashboardShell({ children }) {
           aria-label="Main navigation"
           animate={{ width: collapsed ? 86 : 260 }}
           transition={spring}
-          className={`fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col overflow-visible border-r border-white/[0.06] bg-[#0D1527] text-white shadow-[16px_0_48px_rgba(13,21,39,0.12)] transition-transform duration-300 md:sticky md:top-0 md:h-screen md:translate-x-0 md:shadow-none ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
+          className={`fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col overflow-visible border-r border-white/[0.06] bg-[#0D1527] text-white shadow-[16px_0_48px_rgba(13,21,39,0.12)] transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
         >
           <div className={`flex h-[82px] shrink-0 items-center ${collapsed ? 'justify-center px-3' : 'justify-between px-6'}`}>
             <div className="flex min-w-0 items-center gap-3">
@@ -335,23 +336,23 @@ export function FlexSpaceDashboardShell({ children }) {
             onClick={() => setCollapsed((value) => !value)}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!collapsed}
-            className="absolute right-0 top-[43px] z-[60] hidden size-6 translate-x-1/2 items-center justify-center rounded-full border border-[#24304A] bg-[#17223A] text-[#A3AEC2] shadow-lg transition hover:border-[#6862F1] hover:text-white md:flex"
+            className="absolute right-0 top-[43px] z-[60] hidden size-6 translate-x-1/2 items-center justify-center rounded-full border border-[#24304A] bg-[#17223A] text-[#A3AEC2] shadow-lg transition hover:border-[#6862F1] hover:text-white lg:flex"
           >
             {collapsed ? <ChevronRight className="size-3.5" /> : <ChevronLeft className="size-3.5" />}
           </button>
         </motion.aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between border-b border-[#E9EAF0] bg-[#FAFAFA]/90 px-4 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90 sm:px-6 md:px-10">
+          <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between border-b border-[#E9EAF0] bg-[#FAFAFA]/90 px-4 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90 sm:px-6 lg:px-10">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen((open) => !open)}
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#E7E8EE] bg-white text-[#4B5565] shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 md:hidden"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#E7E8EE] bg-white text-[#4B5565] shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 lg:hidden"
               >
-                {mobileOpen ? <X className="size-4" /> : <LayoutGrid className="size-4" />}
+                {mobileOpen ? <X className="size-4" /> : <Menu className="size-4" />}
               </button>
               <div className="hidden items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9AA0AD] sm:flex">
                 <span>Atelier Studio</span><span className="text-[#D0D3DC]">/</span><span className="text-[#4F46E5]">{activeItem}</span>
@@ -417,7 +418,7 @@ export function FlexSpaceDashboardShell({ children }) {
             </div>
           </header>
 
-          <main className="min-w-0 flex-1 px-4 pb-10 pt-7 sm:px-6 sm:pt-8 md:px-10 md:pt-9">
+          <main className="min-w-0 flex-1 px-4 pb-10 pt-7 sm:px-6 sm:pt-8 md:px-8 lg:px-10 lg:pt-9">
             <div className="mx-auto w-full max-w-[1440px]">{children}</div>
           </main>
         </div>
