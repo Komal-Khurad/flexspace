@@ -1,2 +1,91 @@
 @import "tailwindcss";
 
+@media (min-width: 64rem) and (min-height: 50.0625rem) and (max-height: 60rem) {
+  .auth-showcase {
+    padding-block: 2.5rem;
+  }
+
+  .auth-showcase-copy {
+    padding-block: 3rem;
+  }
+}
+
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .auth-page {
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  .auth-page > section,
+  .auth-page > main {
+    height: 100vh;
+    min-height: 0;
+  }
+
+  .auth-showcase {
+    padding-block: 1.25rem;
+  }
+
+  .auth-showcase-header {
+    gap: 1rem;
+  }
+
+  .auth-showcase-copy {
+    padding-block: 1.5rem;
+  }
+
+  .auth-showcase-badge,
+  .auth-showcase-title {
+    margin-bottom: 1rem;
+  }
+
+  .auth-showcase-metrics {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+  }
+
+  .auth-main {
+    padding-block: 0.75rem;
+  }
+
+  .auth-brand-header {
+    margin-bottom: 1rem;
+  }
+
+  .auth-title {
+    margin-bottom: 0.5rem;
+  }
+
+  .auth-intro {
+    margin-bottom: 0.75rem;
+  }
+
+  .auth-alert {
+    margin-bottom: 0.75rem;
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .auth-form > :not(:first-child) {
+    margin-block-start: 0.75rem;
+  }
+
+  .auth-label {
+    margin-bottom: 0.25rem;
+  }
+
+  .auth-control {
+    padding-block: 0.625rem;
+  }
+
+  .auth-form > .auth-submit {
+    margin-block-start: 0.5rem;
+    padding-block: 0.625rem;
+  }
+
+  .auth-footer {
+    margin-top: 0.75rem;
+  }
+}
+

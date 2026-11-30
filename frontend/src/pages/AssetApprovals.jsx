@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
   Check,
@@ -43,9 +43,13 @@ export default function AssetApprovals() {
   const [isLoadingAssets, setIsLoadingAssets] = useState(false);
   const [error, setError] = useState(null);
   const [actionError, setActionError] = useState(null);
+  const [canvasSize, setCanvasSize] = useState(null);
+  const stageRef = useRef(null);
   const selectedAsset = assets.find((asset) => String(asset._id) === selectedAssetId);
   const visibleThreads = [...threads, ...draftPins];
-  const openCount = visibleThreads.filter((thread) => !thread.resolved).length;
+  const openThreads = visibleThreads.filter((thread) => !thread.resolved);
+  const pinNumbers = new Map(visibleThreads.map((thread, index) => [thread.id, index + 1]));
+  const openCount = openThreads.length;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -118,6 +122,32 @@ export default function AssetApprovals() {
     fetchAssets();
     return () => controller.abort();
   }, [selectedProjectId]);
+
+  const fitAssetPreview = useCallback(() => {
+    const stage = stageRef.current;
+    const image = stage?.querySelector(".approval-asset-image");
+    if (!stage || !image?.naturalWidth || !image?.naturalHeight) return;
+
+    const scale = Math.min(
+      (stage.clientWidth * 0.92) / image.naturalWidth,
+      (stage.clientHeight * 0.92) / image.naturalHeight,
+    );
+    setCanvasSize({
+      width: image.naturalWidth * scale,
+      height: image.naturalHeight * scale,
+    });
+  }, []);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return undefined;
+
+    setCanvasSize(null);
+    const observer = new ResizeObserver(fitAssetPreview);
+    observer.observe(stage);
+    fitAssetPreview();
+    return () => observer.disconnect();
+  }, [fitAssetPreview, selectedAssetId]);
 
   const addThreadAt = (x, y) => {
     if (!selectedAsset) return;
@@ -201,8 +231,12 @@ export default function AssetApprovals() {
     try {
       const token = localStorage.getItem("flexspace_token");
       const response = await fetch(`http://localhost:5000/api/assets/threads/${thread.id}/resolve`, {
-        method: "PATCH",
-        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ isResolved: !thread.resolved }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || "Failed to update feedback thread");
@@ -281,14 +315,18 @@ export default function AssetApprovals() {
           font: inherit; text-overflow: ellipsis; cursor: pointer;
         }
         .approval-asset-select { max-width: min(42vw, 220px); padding: 7px 9px; border-radius: 8px; background: #f5f5fa; color: #626b7f; font-size: 10px; font-weight: 650; }
-        .approval-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+        .approval-grid {
+          --approval-canvas-height: clamp(600px, calc(100vh - 220px), 760px);
+          display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: stretch;
+        }
+        .approval-canvas-column, .approval-sidebar { height: var(--approval-canvas-height); min-height: 0; }
         @media (min-width: 1024px) {
           .approval-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
           .approval-canvas-column { grid-column: span 8 / span 8; }
           .approval-sidebar { grid-column: span 4 / span 4; }
         }
         .approval-surface { min-width: 0; border: 1px solid var(--board-line); border-radius: 19px; background: #fff; box-shadow: 0 8px 28px rgba(13, 21, 39, .035); }
-        .approval-canvas-card { padding: 19px; }
+        .approval-canvas-card { height: 100%; min-height: 0; padding: 19px; }
         .approval-surface-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 13px; }
         .approval-surface-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.035em; }
         .approval-surface-heading .approval-eyebrow { margin-bottom: 5px; font-size: 9px; }
@@ -302,7 +340,7 @@ export default function AssetApprovals() {
         .approval-instruction { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: var(--board-muted); font-size: 11px; }
         .approval-instruction svg { color: var(--board-indigo); }
         .approval-artwork-stage {
-          position: relative; display: grid; place-items: center; min-height: 440px; overflow: hidden;
+          position: relative; display: grid; place-items: center; min-height: 360px; overflow: hidden;
           border: 1px solid #e5e4f0; border-radius: 14px; cursor: crosshair;
           background-color: #f0effb;
           background-image: radial-gradient(circle at 13% 17%, rgba(79,70,229,.07) 0 1px, transparent 1.5px), linear-gradient(135deg, #f5f4ff 0%, #eeedf8 100%);
@@ -311,7 +349,8 @@ export default function AssetApprovals() {
         .approval-artwork-stage::before, .approval-artwork-stage::after { position: absolute; content: ""; border: 1px solid rgba(13,21,39,.07); border-radius: 50%; pointer-events: none; }
         .approval-artwork-stage::before { width: 500px; height: 500px; }
         .approval-artwork-stage::after { width: 620px; height: 620px; }
-        .approval-asset-image { position: relative; z-index: 1; max-width: 92%; max-height: 92%; object-fit: contain; border-radius: 5px; box-shadow: 0 22px 60px rgba(13,21,39,.16); }
+        .approval-image-canvas { position: relative; z-index: 1; flex: none; }
+        .approval-asset-image { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 5px; box-shadow: 0 22px 60px rgba(13,21,39,.16); }
         .approval-canvas-empty { position: relative; z-index: 1; max-width: 80%; color: var(--board-muted); font-size: 12px; text-align: center; }
         .approval-pin-position { position: absolute; z-index: 5; transform: translate(-50%, -50%); pointer-events: none; }
         .approval-pin-position.is-selected { z-index: 6; }
@@ -325,7 +364,7 @@ export default function AssetApprovals() {
         .approval-canvas-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 2px 0; color: var(--board-muted); font-size: 10px; }
         .approval-canvas-footer span:first-child { display: flex; align-items: center; gap: 7px; }
         .approval-canvas-footer svg { color: var(--board-indigo); }
-        .approval-sidebar { padding: 19px; }
+        .approval-sidebar { overflow: hidden; padding: 19px; }
         .approval-sidebar-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; padding-bottom: 17px; border-bottom: 1px solid var(--board-line); }
         .approval-sidebar-heading .approval-eyebrow { margin-bottom: 5px; font-size: 9px; }
         .approval-sidebar-heading h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; letter-spacing: -.045em; }
@@ -356,6 +395,7 @@ export default function AssetApprovals() {
         .approval-sidebar-footnote svg { flex: 0 0 auto; color: var(--board-indigo); }
         .asset-approval-board button:focus-visible { outline: 3px solid rgba(79,70,229,.45); outline-offset: 2px; }
         @media (max-width: 640px) {
+          .approval-grid { --approval-canvas-height: clamp(520px, calc(100vh - 200px), 600px); }
           .asset-approval-board { padding: 18px 14px 28px; }
           .approval-topbar { padding-bottom: 15px; }
           .approval-brand-context, .approval-brand-divider, .approval-online { display: none; }
@@ -397,12 +437,12 @@ export default function AssetApprovals() {
         {error && <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700" role="alert">{error}</p>}
         {actionError && <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700" role="alert">{actionError}</p>}
 
-        {/* Fixed Height Container with overflow-hidden */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 approval-grid h-[calc(100vh-180px)] overflow-hidden">
+        {/* Fixed-height review panels with independently scrolling threads */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 approval-grid">
           
           {/* LEFT SIDE (col-span-8): Canvas Preview */}
-          <section className="approval-canvas-column lg:col-span-8 h-full flex flex-col min-h-0" aria-label="Artwork preview canvas">
-            <div className="approval-surface approval-canvas-card h-full flex flex-col min-h-0">
+          <section className="approval-canvas-column lg:col-span-8 flex flex-col" aria-label="Artwork preview canvas">
+            <div className="approval-surface approval-canvas-card flex flex-col">
               <div className="approval-surface-heading shrink-0">
                 <div>
                   <p className="approval-eyebrow">Asset preview</p>
@@ -419,57 +459,65 @@ export default function AssetApprovals() {
 
               <p className="approval-instruction shrink-0"><MousePointer2 size={14} /> {selectedAsset ? "Click anywhere on the artwork to leave feedback" : "Choose a project with an asset review to begin"}</p>
 
-              <div className="approval-artwork-stage flex-1 min-h-0 relative my-auto" onClick={selectedAsset ? handleCanvasClick : undefined} aria-label="Interactive design canvas">
+              <div ref={stageRef} className="approval-artwork-stage flex-1 min-h-0 relative my-auto" aria-label="Interactive design canvas">
                 {(isLoadingProjects || isLoadingAssets) ? (
                   <p className="approval-canvas-empty"><Loader2 className="inline size-5 animate-spin mr-2" />Loading asset reviews...</p>
                 ) : selectedAsset?.fileUrl ? (
-                  <img className="approval-asset-image" src={selectedAsset.fileUrl} alt={selectedAsset.assetName} />
+                  <div
+                    className="approval-image-canvas"
+                    style={{ width: canvasSize?.width || 0, height: canvasSize?.height || 0 }}
+                    onClick={handleCanvasClick}
+                  >
+                    <img className="approval-asset-image" src={selectedAsset.fileUrl} alt={selectedAsset.assetName} onLoad={fitAssetPreview} />
+                    {openThreads.map((thread) => (
+                      <span
+                        key={thread.id}
+                        className={`approval-pin-position${selectedThreadId === thread.id ? " is-selected" : ""}`}
+                        style={{ left: `${thread.x}%`, top: `${thread.y}%` }}
+                      >
+                        <motion.button
+                          type="button"
+                          className={`approval-pin${selectedThreadId === thread.id ? " is-selected" : ""}`}
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          whileHover={{ scale: 1.12 }}
+                          whileTap={{ scale: 0.92 }}
+                          transition={{ type: "spring", stiffness: 520, damping: 27 }}
+                          aria-label={`Select feedback pin ${pinNumbers.get(thread.id)}`}
+                          aria-pressed={selectedThreadId === thread.id}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            setSelectedThreadId(thread.id)
+                          }}
+                        >
+                          {pinNumbers.get(thread.id)}
+                        </motion.button>
+                      </span>
+                    ))}
+                  </div>
                 ) : (
                   <p className="approval-canvas-empty">{selectedAsset ? "No preview file is available for this asset." : "No asset reviews found for this project."}</p>
                 )}
-                {visibleThreads.filter((thread) => !thread.resolved).map((thread, index) => (
-                  <span
-                    key={thread.id}
-                    className={`approval-pin-position${selectedThreadId === thread.id ? " is-selected" : ""}`}
-                    style={{ left: `${thread.x}%`, top: `${thread.y}%` }}
-                  >
-                    <motion.button
-                      type="button"
-                      className={`approval-pin${selectedThreadId === thread.id ? " is-selected" : ""}`}
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      whileHover={{ scale: 1.12 }}
-                      whileTap={{ scale: 0.92 }}
-                      transition={{ type: "spring", stiffness: 520, damping: 27 }}
-                      aria-label={`Select feedback pin ${index + 1}`}
-                      aria-pressed={selectedThreadId === thread.id}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        setSelectedThreadId(thread.id)
-                      }}
-                    >
-                      {index + 1}
-                    </motion.button>
-                  </span>
-                ))}
               </div>
 
               <div className="approval-canvas-footer shrink-0">
-                <span><MessageCircle size={13} /> {openCount} open {openCount === 1 ? "thread" : "threads"}</span>
+                <span><MessageCircle size={13} /> {openCount} open {openCount === 1 ? "pin" : "pins"}</span>
                 <span>{selectedAsset?.status || "No asset selected"}</span>
               </div>
             </div>
           </section>
 
           {/* RIGHT SIDE (col-span-4): Independent Scrolling Comments Sidebar */}
-          <aside className="approval-sidebar lg:col-span-4 h-full flex flex-col min-h-0 bg-white rounded-2xl border border-slate-200/80 shadow-sm" aria-labelledby="approval-feedback-title">
+          <aside className="approval-sidebar lg:col-span-4 flex flex-col min-h-0 bg-white rounded-2xl border border-slate-200/80 shadow-sm" aria-labelledby="approval-feedback-title">
             <div className="approval-sidebar-heading shrink-0 pb-3">
               <div>
                 <p className="approval-eyebrow">Review threads</p>
                 <h2 id="approval-feedback-title" className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  Feedback <span className="approval-thread-count">{visibleThreads.length}</span>
+                  Feedback <span className="approval-thread-count" aria-label={`${openCount} open threads`}>{openCount}</span>
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">Notes stay connected to the exact detail.</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {visibleThreads.length} total {visibleThreads.length === 1 ? "thread" : "threads"} · notes stay connected to the exact detail.
+                </p>
               </div>
               <span className="approval-open-label">{openCount} open</span>
             </div>
@@ -490,7 +538,7 @@ export default function AssetApprovals() {
                     <p className="text-xs text-slate-400 mt-1">Click anywhere on the artwork canvas to add a review pin.</p>
                   </div>
                 ) : (
-                  [...visibleThreads].reverse().map((thread, index) => (
+                  [...visibleThreads].reverse().map((thread) => (
                     <motion.article
                       key={thread.id}
                       layout
@@ -507,7 +555,7 @@ export default function AssetApprovals() {
                           <p className="approval-reviewer-name">{thread.reviewer}</p>
                           <p className="approval-timestamp">{thread.timestamp}</p>
                         </div>
-                        <span className="approval-thread-number"><MessageCircle size={12} /> Pin {visibleThreads.length - index}</span>
+                        <span className="approval-thread-number"><MessageCircle size={12} /> Pin {pinNumbers.get(thread.id)}</span>
                       </div>
 
                       {thread.comment ? (

@@ -1,45 +1,32 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Sparkles, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { Sparkles, ArrowRight, Loader2, AlertCircle, ShieldCheck, Cpu, Layers } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
-
     if (!email || !password) {
       setError('Please fill in all required fields.');
       return;
     }
-
     setIsLoading(true);
-
     try {
       const response = await fetch('http://localhost:5000/api/auth/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-
       const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to authenticate');
-      }
-
-      // Store auth token & user info in localStorage
+      if (!response.ok) throw new Error(data.message || 'Failed to authenticate');
       localStorage.setItem('flexspace_token', data.token);
       localStorage.setItem('flexspace_user', JSON.stringify(data.data));
-
       navigate('/');
     } catch (err) {
       setError(err.message || 'Network error occurred. Please ensure backend server is running.');
@@ -48,36 +35,93 @@ export default function Login() {
     }
   };
 
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-6">
-      <div className="max-w-md w-full bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800">
-        
-        {/* Brand Header */}
-        <div className="flex items-center gap-3 mb-6">
+    <div className="auth-page grid min-h-screen grid-cols-1 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 lg:grid-cols-2">
+      <section className="auth-showcase relative hidden min-h-screen flex-col justify-between overflow-hidden bg-slate-900 p-12 text-white dark:bg-zinc-950 lg:flex xl:p-16">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -left-32 -top-32 size-96 animate-pulse rounded-full bg-indigo-600/35 blur-3xl" />
+          <div className="absolute -bottom-40 right-0 size-[28rem] animate-pulse rounded-full bg-purple-600/30 blur-3xl" style={{ animationDuration: '5s' }} />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_15%,rgba(99,102,241,0.12),transparent_55%)]" />
+        </div>
+
+        <div className="auth-showcase-header relative z-10 flex flex-col items-start gap-10">
+          <div className="flex items-center gap-3">
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#716BFF] to-[#4F46E5] shadow-[0_8px_24px_rgba(79,70,229,0.42)]">
+              <Sparkles className="size-5 text-white" aria-hidden="true" />
+            </div>
+            <div>
+              <span className="text-xl font-bold tracking-tight text-white">FlexSpace</span>
+              <p className="text-xs font-medium text-slate-400">Enterprise B2B Architecture</p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-medium text-indigo-200">
+            <span className="size-2 animate-pulse rounded-full bg-emerald-400" aria-hidden="true" />
+            FlexSpace Client Portal v1.0
+          </span>
+        </div>
+
+        <div className="auth-showcase-copy relative z-10 my-auto max-w-xl py-14 xl:py-16">
+          <div className="auth-showcase-badge mb-8 inline-flex items-center gap-2.5 rounded-xl border border-indigo-500/30 bg-indigo-500/15 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+            <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
+            Secure Enterprise Workspace
+          </div>
+          <h1 className="auth-showcase-title mb-8 text-4xl font-extrabold leading-[1.2] tracking-tight text-white xl:text-5xl">
+            Transforming Freelancer-Client Collaboration with Enterprise Architecture.
+          </h1>
+          <p className="text-base font-normal leading-7 text-slate-300">
+            Real-time milestone transparency, secure interactive escrow invoicing, and coordinate-precise asset approvals built for modern product delivery.
+          </p>
+
+          <div className="auth-showcase-metrics mt-12 grid grid-cols-3 gap-5 border-t border-slate-800 pt-9">
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-base font-bold text-indigo-400"><Cpu className="size-5 shrink-0" aria-hidden="true" />99.9%</div>
+              <p className="text-xs leading-5 text-slate-400">Uptime Reliability</p>
+            </div>
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-base font-bold text-indigo-400"><Layers className="size-5 shrink-0" aria-hidden="true" />100%</div>
+              <p className="text-xs leading-5 text-slate-400">Milestone Clarity</p>
+            </div>
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-base font-bold text-indigo-400"><Sparkles className="size-5 shrink-0" aria-hidden="true" />Live</div>
+              <p className="text-xs leading-5 text-slate-400">Asset Feedback</p>
+            </div>
+          </div>
+        </div>
+
+        <footer className="auth-showcase-footer relative z-10 flex items-center justify-between gap-6 text-xs leading-5 text-slate-500">
+          <p>© {new Date().getFullYear()} FlexSpace Systems Inc. All rights reserved.</p>
+          <span className="hidden text-slate-400 sm:inline">Built for better collaboration</span>
+        </footer>
+      </section>
+
+      <main className="auth-main flex min-h-screen flex-col items-center justify-center bg-white p-6 text-slate-900 dark:bg-slate-900 dark:text-slate-100 sm:p-8 lg:p-12">
+        <div className="auth-form-content w-full max-w-md">
+        <div className="auth-brand-header mb-10 flex items-center gap-4">
           <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#716BFF] to-[#4F46E5] shadow-[0_8px_24px_rgba(79,70,229,0.42)]">
             <Sparkles className="size-5 text-white" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">FlexSpace</h1>
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">FlexSpace</h2>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Client Studio Portal</p>
           </div>
         </div>
 
-        <h2 className="text-2xl font-bold tracking-tight mb-2">Welcome Back</h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+        <h1 className="auth-title mb-3 text-3xl font-bold leading-tight tracking-tight">Welcome Back</h1>
+        <p className="auth-intro mb-9 text-sm leading-6 text-slate-500 dark:text-slate-400">
           Please sign in to your workspace to manage projects and deliverables.
         </p>
 
         {error && (
-          <div className="mb-5 flex items-center gap-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 p-3.5 text-sm text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/50">
-            <AlertCircle className="size-4 shrink-0" />
+          <div role="alert" className="auth-alert mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-5 text-red-600 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-400">
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} className="auth-form space-y-5">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+            <label className="auth-label mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Email Address
             </label>
             <input
@@ -86,13 +130,13 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="alex@atelierstudio.com"
               required
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 transition"
+              className="auth-control w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
             />
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            <div className="mb-2 flex items-center justify-between">
+              <label className="auth-label block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Password
               </label>
             </div>
@@ -102,14 +146,14 @@ export default function Login() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 transition"
+              className="auth-control w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-white"
             />
           </div>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338ca] text-white font-semibold py-3 px-4 shadow-[0_8px_20px_rgba(79,70,229,0.3)] transition disabled:opacity-50 cursor-pointer"
+            className="auth-submit mt-3 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#4F46E5] px-4 py-3.5 font-semibold text-white shadow-[0_8px_20px_rgba(79,70,229,0.3)] transition hover:bg-[#4338ca] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? (
               <>
@@ -125,14 +169,15 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p className="auth-footer mt-8 text-center text-sm leading-6 text-slate-500 dark:text-slate-400">
           Don't have an account?{' '}
           <Link to="/register" className="font-semibold text-[#4F46E5] hover:underline">
             Create an account
           </Link>
         </p>
 
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

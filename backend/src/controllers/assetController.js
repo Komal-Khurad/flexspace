@@ -112,10 +112,11 @@ const createFeedbackThread = async (req, res, next) => {
   }
 };
 
-// PATCH /api/assets/threads/:threadId/resolve -> Toggles a thread's resolution status
+// POST/PATCH /api/assets/threads/:threadId/resolve -> Updates a thread's resolution status
 const toggleResolveThread = async (req, res, next) => {
   try {
     const { threadId } = req.params;
+    const { isResolved } = req.body || {};
 
     if (!mongoose.Types.ObjectId.isValid(threadId)) {
       return res.status(400).json({ status: "error", message: "Invalid thread ID format" });
@@ -126,7 +127,7 @@ const toggleResolveThread = async (req, res, next) => {
       return res.status(404).json({ status: "error", message: "Feedback thread not found" });
     }
 
-    thread.isResolved = !thread.isResolved;
+    thread.isResolved = typeof isResolved === "boolean" ? isResolved : !thread.isResolved;
     await thread.save();
 
     res.status(200).json({
