@@ -15,6 +15,7 @@ import {
   Folder,
   HelpCircle,
   LayoutGrid,
+  Loader2,
   LogOut,
   ReceiptText,
   Search,
@@ -22,7 +23,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import ThemeToggle from '../theme/ThemeToggle'
 // import type { ReactNode } from 'react'
 
@@ -36,6 +37,17 @@ const navItems = [
 ]
 
 const spring = { type: 'spring', stiffness: 360, damping: 30 }
+
+function getStoredUser() {
+  const storedUser = localStorage.getItem('flexspace_user')
+  if (!storedUser) return null
+
+  try {
+    return JSON.parse(storedUser)
+  } catch {
+    return null
+  }
+}
 
 function getActiveItemFromPath(pathname) {
   const matched = navItems.slice().reverse().find(item => {
@@ -53,11 +65,43 @@ export function FlexSpaceDashboardShell({ children }) {
   const location = useLocation()
 
   const activeItem = getActiveItemFromPath(location.pathname)
+  const [user, setUser] = useState(getStoredUser)
   const [commandOpen, setCommandOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profileFocused, setProfileFocused] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+  const profileName = typeof user?.name === 'string' && user.name.trim()
+    ? user.name.trim()
+    : 'Workspace member'
+  const profileInitials = profileName.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'U'
+  const profileRole = {
+    StudioOwner: 'Studio owner',
+    StudioMember: 'Studio member',
+    Client: 'Client',
+  }[user?.role] || 'Workspace member'
+
+  useEffect(() => {
+    const handleStorageChange = (event) => {
+      if (event.key === 'flexspace_user') {
+        setUser(getStoredUser())
+        return
+      }
+
+      if (event.key !== 'flexspace_token') return
+      if (event.newValue === null) {
+        localStorage.removeItem('flexspace_user')
+        navigate('/login', { replace: true })
+      } else if (event.newValue !== event.oldValue) {
+        window.location.reload()
+      }
+    }
+
+    window.addEventListener('storage', handleStorageChange)
+    return () => window.removeEventListener('storage', handleStorageChange)
+  }, [navigate])
 
   const filteredItems = useMemo(
     () => navItems.filter((item) => `${item.label} ${item.description}`.toLowerCase().includes(query.toLowerCase())),
@@ -70,6 +114,43 @@ export function FlexSpaceDashboardShell({ children }) {
     setMobileOpen(false)
     setQuery('')
     navigate(item.path || '/')
+  }
+
+  async function handleLogout() {
+    if (isLoggingOut) return
+    setIsLoggingOut(true)
+
+    let logoutError
+    try {
+      const token = localStorage.getItem('flexspace_token')
+      if (token) {
+        const controller = new AbortController()
+        const timeoutId = window.setTimeout(() => controller.abort(), 8000)
+        try {
+          const response = await fetch('http://localhost:5000/api/auth/logout', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal,
+          })
+          const result = await response.json()
+          if (!response.ok && response.status !== 401) {
+            throw new Error(result.message || 'Server-side sign-out failed')
+          }
+        } finally {
+          window.clearTimeout(timeoutId)
+        }
+      }
+    } catch (error) {
+      console.error('[Logout] Server-side token revocation could not be confirmed.', error)
+      logoutError = "You've been logged out on this device."
+    } finally {
+      localStorage.removeItem('flexspace_token')
+      localStorage.removeItem('flexspace_user')
+      navigate('/login', {
+        replace: true,
+        state: logoutError ? { logoutError } : null,
+      })
+    }
   }
 
   return (
@@ -218,26 +299,31 @@ export function FlexSpaceDashboardShell({ children }) {
               animate={profileFocused ? 'expanded' : 'rest'}
             >
               <div className="relative flex size-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-[#F3C6A6] to-[#C97869] text-[11px] font-bold text-[#492D32]">
-                AM
+                {profileInitials}
                 <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-[#0D1527] bg-[#45D2A6]" />
               </div>
               {!collapsed && (
                 <>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] font-semibold text-white">Alex Morgan</p>
-                    <p className="mt-0.5 truncate text-[10px] text-[#8592A9]">Studio owner</p>
+                    <p className="truncate text-[11px] font-semibold text-white">{profileName}</p>
+                    <p className="mt-0.5 truncate text-[10px] text-[#8592A9]">{profileRole}</p>
                   </div>
                   <motion.button
                     type="button"
-                    aria-label="Log out"
+                    aria-label={isLoggingOut ? 'Logging out' : 'Log out'}
+                    aria-busy={isLoggingOut}
+                    disabled={isLoggingOut}
+                    onClick={handleLogout}
                     variants={{
                       rest: { opacity: 0, x: 10, width: 0 },
                       expanded: { opacity: 1, x: 0, width: 28 },
                     }}
                     transition={{ duration: 0.18, ease: 'easeOut' }}
-                    className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg text-[#94A0B5] hover:bg-white/10 hover:text-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[#A8A4FF]"
+                    className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg text-[#94A0B5] hover:bg-white/10 hover:text-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[#A8A4FF] disabled:cursor-wait disabled:opacity-70"
                   >
-                    <LogOut className="size-3.5" aria-hidden="true" />
+                    {isLoggingOut
+                      ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                      : <LogOut className="size-3.5" aria-hidden="true" />}
                   </motion.button>
                 </>
               )}
@@ -325,7 +411,7 @@ export function FlexSpaceDashboardShell({ children }) {
               </div>
               <div className="hidden h-7 w-px bg-[#E6E7ED] sm:block" />
               <button type="button" aria-label="Open account menu" className="flex items-center gap-2 rounded-xl p-1 pr-0.5 transition hover:bg-white sm:pr-1.5">
-                <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-[#F3C6A6] to-[#C97869] text-[10px] font-bold text-[#492D32]">AM</span>
+                <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-[#F3C6A6] to-[#C97869] text-[10px] font-bold text-[#492D32]">{profileInitials}</span>
                 <ChevronDown className="hidden size-3.5 text-[#969CAA] sm:block" aria-hidden="true" />
               </button>
             </div>

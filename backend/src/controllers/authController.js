@@ -1,9 +1,10 @@
 const User = require("../models/User");
+const RevokedToken = require("../models/RevokedToken");
 const jwt = require("jsonwebtoken");
+const { getJwtSecret } = require("../config/jwt");
 
 const generateToken = (userId) => {
-  const secret = process.env.JWT_SECRET || "flexspace_super_secret_jwt_key_2026";
-  return jwt.sign({ userId }, secret, { expiresIn: "7d" });
+  return jwt.sign({ userId }, getJwtSecret(), { expiresIn: "7d" });
 };
 
 // POST /api/auth/register
@@ -89,7 +90,31 @@ const login = async (req, res, next) => {
   }
 };
 
+// POST /api/auth/logout
+const logout = async (req, res, next) => {
+  try {
+    await RevokedToken.create({
+      tokenHash: req.auth.tokenHash,
+      expiresAt: req.auth.expiresAt,
+    });
+
+    return res.status(200).json({
+      status: "success",
+      message: "Logged out successfully",
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(200).json({
+        status: "success",
+        message: "Logged out successfully",
+      });
+    }
+    return next(error);
+  }
+};
+
 module.exports = {
   register,
-  login
+  login,
+  logout,
 };

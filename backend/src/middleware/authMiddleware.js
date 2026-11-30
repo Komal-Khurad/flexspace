@@ -1,32 +1,56 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const RevokedToken = require("../models/RevokedToken");
+const { getJwtSecret, hashToken } = require("../config/jwt");
 
 const protect = async (req, res, next) => {
-  let token;
-
-  if (
-    req.headers.authorization &&
-    req.headers.authorization.startsWith("Bearer")
-  ) {
-    try {
-      token = req.headers.authorization.split(" ")[1];
-      const secret = process.env.JWT_SECRET || "flexspace_super_secret_jwt_key_2026";
-      const decoded = jwt.verify(token, secret);
-
-      req.user = await User.findById(decoded.userId).select("-password");
-      if (!req.user) {
-        return res.status(401).json({ status: "error", message: "Not authorized, user not found" });
-      }
-
-      return next();
-    } catch (error) {
-      console.error("[Auth Middleware Error]", error.message);
-      return res.status(401).json({ status: "error", message: "Not authorized, token failed" });
-    }
+  const authorization = req.get("authorization");
+  const bearerMatch = authorization?.match(/^Bearer\s+(\S+)$/i);
+  if (!bearerMatch) {
+    return res.status(401).json({ status: "error", message: "Not authorized, no token provided" });
   }
 
-  if (!token) {
-    return res.status(401).json({ status: "error", message: "Not authorized, no token provided" });
+  let secret;
+  try {
+    secret = getJwtSecret();
+  } catch (error) {
+    return next(error);
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(bearerMatch[1], secret);
+  } catch (error) {
+    if (error instanceof jwt.JsonWebTokenError) {
+      return res.status(401).json({ status: "error", message: "Not authorized, token failed" });
+    }
+    return next(error);
+  }
+
+  if (!decoded || typeof decoded !== "object" || !decoded.userId || !Number.isFinite(decoded.exp)) {
+    return res.status(401).json({ status: "error", message: "Not authorized, token failed" });
+  }
+
+  try {
+    const tokenHash = hashToken(bearerMatch[1]);
+    const isRevoked = await RevokedToken.exists({ tokenHash });
+    if (isRevoked) {
+      return res.status(401).json({ status: "error", message: "Not authorized, session has ended" });
+    }
+
+    const user = await User.findById(decoded.userId).select("-password");
+    if (!user) {
+      return res.status(401).json({ status: "error", message: "Not authorized, user not found" });
+    }
+
+    req.user = user;
+    req.auth = {
+      tokenHash,
+      expiresAt: new Date(decoded.exp * 1000),
+    };
+    return next();
+  } catch (error) {
+    return next(error);
   }
 };
 

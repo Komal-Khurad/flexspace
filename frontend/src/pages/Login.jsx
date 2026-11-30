@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Sparkles, ArrowRight, Loader2, AlertCircle, ShieldCheck, Cpu, Layers } from 'lucide-react';
 import ThemeToggle from '../components/theme/ThemeToggle';
 
@@ -9,6 +9,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -113,6 +114,13 @@ export default function Login() {
         <p className="auth-intro mb-9 text-sm leading-6 text-slate-500 dark:text-slate-400">
           Please sign in to your workspace to manage projects and deliverables.
         </p>
+
+        {typeof location.state?.logoutError === 'string' && (
+          <div role="alert" className="auth-alert mb-6 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-5 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span>{location.state.logoutError}</span>
+          </div>
+        )}
 
         {error && (
           <div role="alert" className="auth-alert mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-5 text-red-600 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-400">
