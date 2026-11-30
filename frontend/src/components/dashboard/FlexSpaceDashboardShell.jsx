@@ -22,7 +22,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import ThemeToggle from '../theme/ThemeToggle'
 // import type { ReactNode } from 'react'
 
 
@@ -51,18 +52,12 @@ export function FlexSpaceDashboardShell({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [activeItem, setActiveItem] = useState(() => 
-    getActiveItemFromPath(location?.pathname || window.location.pathname)
-  )
+  const activeItem = getActiveItemFromPath(location.pathname)
   const [commandOpen, setCommandOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profileFocused, setProfileFocused] = useState(false)
-
-  useEffect(() => {
-    setActiveItem(getActiveItemFromPath(location.pathname))
-  }, [location.pathname])
 
   const filteredItems = useMemo(
     () => navItems.filter((item) => `${item.label} ${item.description}`.toLowerCase().includes(query.toLowerCase())),
@@ -70,7 +65,6 @@ export function FlexSpaceDashboardShell({ children }) {
   )
 
   function selectItem(item) {
-    setActiveItem(item.label)
     setCommandOpen(false)
     setNotificationsOpen(false)
     setMobileOpen(false)
@@ -79,7 +73,7 @@ export function FlexSpaceDashboardShell({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#111827]">
+    <div className="dashboard-app min-h-screen bg-[#FAFAFA] text-[#111827] dark:bg-slate-950 dark:text-slate-100">
       <AnimatePresence>
         {mobileOpen && (
           <motion.button
@@ -154,7 +148,6 @@ export function FlexSpaceDashboardShell({ children }) {
                     aria-label={collapsed ? item.label : undefined}
                     aria-current={isActive ? 'page' : undefined}
                     onClick={() => {
-                      setActiveItem(item.label)
                       setMobileOpen(false)
                       setQuery('')
                     }}
@@ -263,14 +256,14 @@ export function FlexSpaceDashboardShell({ children }) {
         </motion.aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between border-b border-[#E9EAF0] bg-[#FAFAFA]/90 px-4 backdrop-blur-xl sm:px-6 md:px-10">
+          <header className="sticky top-0 z-30 flex h-[72px] shrink-0 items-center justify-between border-b border-[#E9EAF0] bg-[#FAFAFA]/90 px-4 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90 sm:px-6 md:px-10">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen((open) => !open)}
-                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#E7E8EE] bg-white text-[#4B5565] shadow-sm md:hidden"
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#E7E8EE] bg-white text-[#4B5565] shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 md:hidden"
               >
                 {mobileOpen ? <X className="size-4" /> : <LayoutGrid className="size-4" />}
               </button>
@@ -280,16 +273,17 @@ export function FlexSpaceDashboardShell({ children }) {
               <button
                 type="button"
                 onClick={() => setCommandOpen(true)}
-                className="flex h-10 w-[min(43vw,350px)] items-center gap-2.5 rounded-xl border border-[#E8E9EF] bg-white px-3 text-left text-[12px] text-[#979DAB] shadow-[0_2px_10px_rgba(15,23,42,0.025)] transition hover:border-[#CBC9FF] hover:shadow-[0_4px_16px_rgba(79,70,229,0.08)] sm:ml-5 sm:w-[300px] sm:px-3.5"
+                className="flex h-10 w-[min(43vw,350px)] items-center gap-2.5 rounded-xl border border-[#E8E9EF] bg-white px-3 text-left text-[12px] text-[#979DAB] shadow-[0_2px_10px_rgba(15,23,42,0.025)] transition hover:border-[#CBC9FF] hover:shadow-[0_4px_16px_rgba(79,70,229,0.08)] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-600 sm:ml-5 sm:w-[300px] sm:px-3.5"
               >
                 <Search className="size-4 shrink-0 text-[#818897]" aria-hidden="true" />
                 <span className="hidden flex-1 truncate sm:block">Search anything...</span>
                 <span className="flex-1 truncate sm:hidden">Search</span>
-                <span className="hidden items-center gap-0.5 rounded-md border border-[#ECECF1] bg-[#FAFAFB] px-1.5 py-1 font-mono text-[10px] text-[#828897] sm:flex"><Command className="size-2.5" aria-hidden="true" /> K</span>
+                <span className="hidden items-center gap-0.5 rounded-md border border-[#ECECF1] bg-[#FAFAFB] px-1.5 py-1 font-mono text-[10px] text-[#828897] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 sm:flex"><Command className="size-2.5" aria-hidden="true" /> K</span>
               </button>
             </div>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <ThemeToggle />
               <button type="button" aria-label="Help and support" className="hidden size-9 items-center justify-center rounded-xl text-[#777F8F] transition hover:bg-white hover:text-[#4F46E5] sm:flex">
                 <HelpCircle className="size-[17px]" aria-hidden="true" />
               </button>
@@ -299,7 +293,7 @@ export function FlexSpaceDashboardShell({ children }) {
                   aria-label="Notifications, 2 unread"
                   aria-expanded={notificationsOpen}
                   onClick={() => setNotificationsOpen((open) => !open)}
-                  className={`relative flex size-9 items-center justify-center rounded-xl border transition ${notificationsOpen ? 'border-[#D8D6FF] bg-[#F1F0FF] text-[#4F46E5]' : 'border-transparent text-[#747D8D] hover:border-[#E8E9EF] hover:bg-white hover:text-[#4F46E5]'}`}
+                  className={`relative flex size-9 items-center justify-center rounded-xl border transition ${notificationsOpen ? 'border-[#D8D6FF] bg-[#F1F0FF] text-[#4F46E5] dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300' : 'border-transparent text-[#747D8D] hover:border-[#E8E9EF] hover:bg-white hover:text-[#4F46E5] dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-900 dark:hover:text-indigo-300'}`}
                 >
                   <Bell className="size-[17px]" aria-hidden="true" />
                   <span className="absolute right-[7px] top-[7px] size-1.5 rounded-full border border-[#FAFAFA] bg-[#F07666]" />
@@ -313,18 +307,18 @@ export function FlexSpaceDashboardShell({ children }) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -8, scale: 0.98 }}
                       transition={{ duration: 0.17 }}
-                      className="absolute right-0 top-12 z-40 w-[min(340px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-[#EAEBF0] bg-white p-1.5 shadow-[0_20px_60px_rgba(20,28,49,0.16)]"
+                      className="absolute right-0 top-12 z-40 w-[min(340px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-[#EAEBF0] bg-white p-1.5 shadow-[0_20px_60px_rgba(20,28,49,0.16)] dark:border-slate-700 dark:bg-slate-900"
                     >
                       <div className="flex items-center justify-between px-3 py-3">
-                        <div><p className="text-[13px] font-semibold text-[#172033]">Notifications</p><p className="mt-0.5 text-[10px] text-[#9299A7]">You have 2 unread updates</p></div>
+                        <div><p className="text-[13px] font-semibold text-[#172033] dark:text-slate-100">Notifications</p><p className="mt-0.5 text-[10px] text-[#9299A7] dark:text-slate-400">You have 2 unread updates</p></div>
                         <button type="button" aria-label="Mark all as read" className="flex size-7 items-center justify-center rounded-lg text-[#9299A7] hover:bg-[#F4F3FF] hover:text-[#4F46E5]"><Check className="size-3.5" aria-hidden="true" /></button>
                       </div>
-                      <div className="border-t border-[#F0F0F4]">
+                      <div className="border-t border-[#F0F0F4] dark:border-slate-700">
                         <NotificationRow initials="OW" color="bg-[#FFE8DB] text-[#A65C3A]" title="Olivia left feedback" detail="Homepage UI V2 · 12 min ago" />
                         <NotificationRow initials="MR" color="bg-[#E6E5FF] text-[#5A54C9]" title="Milestone approved" detail="Brand system · 1 hour ago" />
                         <NotificationRow initials="KS" color="bg-[#DFF4EE] text-[#187B6B]" title="New project brief shared" detail="Northstar · Yesterday" />
                       </div>
-                      <button type="button" className="w-full rounded-xl px-3 py-2.5 text-center text-[11px] font-semibold text-[#5B56D9] transition hover:bg-[#F5F4FF]">View all activity</button>
+                      <button type="button" className="w-full rounded-xl px-3 py-2.5 text-center text-[11px] font-semibold text-[#5B56D9] transition hover:bg-[#F5F4FF] dark:text-indigo-300 dark:hover:bg-slate-800">View all activity</button>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -362,9 +356,9 @@ export function FlexSpaceDashboardShell({ children }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.18 }}
-              className="w-full max-w-[540px] overflow-hidden rounded-2xl border border-white/70 bg-white shadow-[0_24px_80px_rgba(16,22,41,0.25)]"
+              className="w-full max-w-[540px] overflow-hidden rounded-2xl border border-white/70 bg-white shadow-[0_24px_80px_rgba(16,22,41,0.25)] dark:border-slate-700 dark:bg-slate-900"
             >
-              <div className="flex items-center gap-3 border-b border-[#F0F0F4] px-4">
+              <div className="flex items-center gap-3 border-b border-[#F0F0F4] px-4 dark:border-slate-700">
                 <Search className="size-4 shrink-0 text-[#777F8F]" aria-hidden="true" />
                 <input
                   autoFocus
@@ -372,7 +366,7 @@ export function FlexSpaceDashboardShell({ children }) {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search projects, invoices, clients..."
                   aria-label="Search projects, invoices, and sections"
-                  className="h-[58px] min-w-0 flex-1 bg-transparent text-[13px] text-[#182136] outline-none placeholder:text-[#A4A9B4]"
+                  className="h-[58px] min-w-0 flex-1 bg-transparent text-[13px] text-[#182136] outline-none placeholder:text-[#A4A9B4] dark:text-slate-100 dark:placeholder:text-slate-500"
                 />
                 <kbd className="rounded-md border border-[#E8E9EE] bg-[#FAFAFB] px-1.5 py-1 font-mono text-[10px] text-[#838A98]">ESC</kbd>
               </div>
@@ -389,7 +383,7 @@ export function FlexSpaceDashboardShell({ children }) {
                   )
                 }) : <p className="px-2.5 py-6 text-center text-[12px] text-[#8C93A1]">No matching sections found.</p>}
               </div>
-              <div className="flex items-center justify-between border-t border-[#F0F0F4] bg-[#FCFCFD] px-4 py-2.5 text-[10px] text-[#969CAA]"><span>FlexSpace command menu</span><span>Navigate with search</span></div>
+              <div className="flex items-center justify-between border-t border-[#F0F0F4] bg-[#FCFCFD] px-4 py-2.5 text-[10px] text-[#969CAA] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"><span>FlexSpace command menu</span><span>Navigate with search</span></div>
             </motion.div>
           </motion.div>
         )}

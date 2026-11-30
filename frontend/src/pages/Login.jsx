@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Sparkles, ArrowRight, Loader2, AlertCircle, ShieldCheck, Cpu, Layers } from 'lucide-react';
+import ThemeToggle from '../components/theme/ThemeToggle';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -38,6 +39,7 @@ export default function Login() {
 
   return (
     <div className="auth-page grid min-h-screen grid-cols-1 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 lg:grid-cols-2">
+      <ThemeToggle className="fixed right-5 top-5 z-[70]" />
       <section className="auth-showcase relative hidden min-h-screen flex-col justify-between overflow-hidden bg-slate-900 p-12 text-white dark:bg-zinc-950 lg:flex xl:p-16">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div className="absolute -left-32 -top-32 size-96 animate-pulse rounded-full bg-indigo-600/35 blur-3xl" />

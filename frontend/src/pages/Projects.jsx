@@ -407,6 +407,46 @@ export default function Projects() {
         .detail-milestone strong { margin-top: 3px; font-size: 9px; }
         .detail-clock { color: #868e9d; }
         .projects-page button:focus-visible, .projects-page a:focus-visible, .projects-page input:focus-visible { outline: 3px solid rgba(79,70,229,.42); outline-offset: 2px; }
+        .dark .projects-page {
+          --project-ink: #e2e8f0;
+          --project-indigo: #818cf8;
+          --project-teal: #2dd4bf;
+          --project-muted: #94a3b8;
+          --project-line: #334155;
+          background: #0b1120;
+        }
+        .dark .projects-page .project-topbar { background: #070d19; }
+        .dark .projects-page .project-user-avatar { background: #312e81; color: #e0e7ff; }
+        .dark .projects-page .project-metric-card,
+        .dark .projects-page .project-filter-group,
+        .dark .projects-page .portfolio-card,
+        .dark .projects-page .project-empty { border-color: #273449; background: #111827; }
+        .dark .projects-page .portfolio-card-complete { background: linear-gradient(180deg, #111827 0%, #10211f 100%); }
+        .dark .projects-page .project-metric-label,
+        .dark .projects-page .project-filter,
+        .dark .projects-page .client-copy small,
+        .dark .projects-page .progress-label-row,
+        .dark .projects-page .progress-foot,
+        .dark .projects-page .budget-item span,
+        .dark .projects-page .team-count,
+        .dark .projects-page .due-date,
+        .dark .projects-page .detail-progress-header,
+        .dark .projects-page .detail-due,
+        .dark .projects-page .detail-stat-grid span,
+        .dark .projects-page .detail-clock { color: var(--project-muted) !important; }
+        .dark .projects-page .project-filter[aria-pressed="true"] { background: #4f46e5; color: #fff !important; }
+        .dark .projects-page .project-metric-icon.navy { background: #1e293b; }
+        .dark .projects-page .project-search input,
+        .dark .projects-page .budget-item,
+        .dark .projects-page .detail-progress-card { border-color: var(--project-line); background: #0f172a; }
+        .dark .projects-page .project-search input { color: #e2e8f0; }
+        .dark .projects-page .progress-track { background: #293548; }
+        .dark .projects-page .milestone-tag,
+        .dark .projects-page .detail-milestone { border-color: #37356b; background: #1a1b36; }
+        .dark .projects-page .milestone-spark,
+        .dark .projects-page .detail-milestone-icon { background: #29264a; }
+        .dark .projects-page .scope-open-button { border-top-color: var(--project-line); }
+        .dark .projects-page .project-menu-icon { color: #94a3b8; }
         @media (max-width: 1080px) { .project-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .project-nav { gap: 0; } .project-nav a { padding-inline: 8px; } }
         @media (max-width: 700px) {
           .project-topbar-inner { min-height: 58px; padding-inline: 14px; }

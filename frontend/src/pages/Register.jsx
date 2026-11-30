@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Sparkles, ArrowRight, Loader2, AlertCircle, CheckCircle2, ShieldCheck, Cpu, Layers, User, ChevronDown } from 'lucide-react';
+import ThemeToggle from '../components/theme/ThemeToggle';
 
 export default function Register() {
   const [name, setName] = useState('');
@@ -66,6 +67,7 @@ export default function Register() {
   };
   return (
     <div className="auth-page min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-slate-50 dark:bg-slate-950">
+      <ThemeToggle className="fixed right-5 top-5 z-[70]" />
       <section className="auth-showcase relative hidden min-h-screen flex-col justify-between overflow-hidden bg-slate-900 p-12 text-white dark:bg-zinc-950 lg:flex xl:p-16">
         <div className="absolute inset-0 opacity-30 pointer-events-none">
           <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-indigo-600/40 blur-3xl animate-pulse" />

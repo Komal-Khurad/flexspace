@@ -415,6 +415,46 @@ export default function Invoices() {
         .ledger-receipt-button:hover { transform: translateY(-1px); box-shadow: 0 7px 16px rgba(79,70,229,.25); }
         .ledger-empty-state { padding: 38px 18px !important; text-align: center; color: var(--ledger-muted) !important; font-size: 11px !important; }
         .invoice-ledger button:focus-visible, .invoice-ledger a:focus-visible, .invoice-ledger input:focus-visible, .invoice-ledger tr:focus-visible { outline: 3px solid rgba(79,70,229,.42); outline-offset: 2px; }
+        .dark .invoice-ledger {
+          --ledger-ink: #e2e8f0;
+          --ledger-indigo: #818cf8;
+          --ledger-teal: #2dd4bf;
+          --ledger-muted: #94a3b8;
+          --ledger-line: #334155;
+          background: #0b1120;
+        }
+        .dark .invoice-ledger .ledger-brand-mark { background: #4f46e5; }
+        .dark .invoice-ledger .ledger-navigation a { color: #94a3b8; }
+        .dark .invoice-ledger .ledger-navigation a[aria-current="page"] { background: #29264a; color: #a5b4fc; }
+        .dark .invoice-ledger .ledger-profile-avatar { background: #312e81; color: #e0e7ff; }
+        .dark .invoice-ledger .ledger-period-button,
+        .dark .invoice-ledger .ledger-metric-card,
+        .dark .invoice-ledger .ledger-table-card,
+        .dark .invoice-ledger .ledger-search input,
+        .dark .invoice-ledger .ledger-invoice-icon,
+        .dark .invoice-ledger .ledger-hours-total,
+        .dark .invoice-ledger .ledger-task-list,
+        .dark .invoice-ledger .ledger-deposit-card,
+        .dark .invoice-ledger .ledger-signoff-card { border-color: var(--ledger-line); background: #111827; }
+        .dark .invoice-ledger .ledger-filter-group { border-color: var(--ledger-line); background: #0f172a; }
+        .dark .invoice-ledger .ledger-metric-label,
+        .dark .invoice-ledger .ledger-filter-button,
+        .dark .invoice-ledger .ledger-client-mark,
+        .dark .invoice-ledger .ledger-milestone,
+        .dark .invoice-ledger .ledger-due-date,
+        .dark .invoice-ledger .ledger-task-hours,
+        .dark .invoice-ledger .ledger-subtotal { color: #cbd5e1 !important; }
+        .dark .invoice-ledger .ledger-client-mark { background: #1e293b; }
+        .dark .invoice-ledger .ledger-filter-button[aria-pressed="true"] { background: #4f46e5; color: #fff !important; }
+        .dark .invoice-ledger .ledger-table thead th { background: #020617; }
+        .dark .invoice-ledger .ledger-table tbody tr.ledger-invoice-row:hover,
+        .dark .invoice-ledger .ledger-table tbody tr.ledger-invoice-row:focus-visible,
+        .dark .invoice-ledger .ledger-table tbody tr.ledger-row-expanded { background: #172033; }
+        .dark .invoice-ledger .ledger-table tbody td,
+        .dark .invoice-ledger .ledger-task-row { border-color: #293548; }
+        .dark .invoice-ledger .ledger-detail-row td { background: #0f172a; }
+        .dark .invoice-ledger .ledger-task-row { background: #111827; }
+        .dark .invoice-ledger .ledger-signoff-card p { color: #cbd5e1; }
         @media (max-width: 1050px) {
           .ledger-navigation { gap: 0; }
           .ledger-navigation a { padding-inline: 8px; }

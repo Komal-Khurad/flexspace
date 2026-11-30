@@ -1,5 +1,53 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark .dashboard-overview {
+  color: #e2e8f0;
+}
+
+.dark .dashboard-overview .bg-white {
+  background-color: #111827;
+}
+
+.dark .dashboard-overview .bg-slate-50,
+.dark .dashboard-overview .bg-slate-50\/50,
+.dark .dashboard-overview .bg-slate-100 {
+  background-color: #1e293b;
+}
+
+.dark .dashboard-overview .border-slate-100,
+.dark .dashboard-overview .border-slate-200,
+.dark .dashboard-overview .border-slate-200\/50 {
+  border-color: #334155;
+}
+
+.dark .dashboard-overview .divide-slate-50 > :not(:last-child) {
+  border-color: #293548;
+}
+
+.dark .dashboard-overview .text-slate-900 {
+  color: #f8fafc;
+}
+
+.dark .dashboard-overview .text-slate-700,
+.dark .dashboard-overview .text-slate-600 {
+  color: #cbd5e1;
+}
+
+.dark .dashboard-overview .text-slate-500,
+.dark .dashboard-overview .text-slate-400 {
+  color: #94a3b8;
+}
+
+.dark .dashboard-overview .before\:bg-slate-100::before {
+  background-color: #334155;
+}
+
+.dark .dashboard-overview .hover\:bg-slate-50\/50:hover {
+  background-color: #1e293b;
+}
+
 @media (min-width: 64rem) and (min-height: 50.0625rem) and (max-height: 60rem) {
   .auth-showcase {
     padding-block: 2.5rem;

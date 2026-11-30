@@ -186,6 +186,40 @@
   outline-offset: 2px;
 }
 
+.dark .dialog-backdrop {
+  --project-ink: #e2e8f0;
+  --project-indigo: #818cf8;
+  --project-muted: #94a3b8;
+  --project-line: #334155;
+}
+
+.dark .dialog-backdrop .project-dialog {
+  border-color: #334155;
+  background: #111827;
+}
+
+.dark .dialog-backdrop .dialog-close,
+.dark .dialog-backdrop .scope-form input,
+.dark .dialog-backdrop .button-quiet {
+  border-color: #334155;
+  background: #0f172a;
+  color: #cbd5e1;
+}
+
+.dark .dialog-backdrop .scope-form label {
+  color: #cbd5e1;
+}
+
+.dark .dialog-backdrop .scope-form input[readonly] {
+  background: #1e293b;
+  color: #94a3b8;
+}
+
+.dark .dialog-backdrop .button-quiet:hover,
+.dark .dialog-backdrop .dialog-close:hover {
+  background: #1e293b;
+}
+
 @media (max-width: 520px) {
   .dialog-backdrop {
     padding: 12px;

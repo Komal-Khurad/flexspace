@@ -394,6 +394,27 @@ export default function AssetApprovals() {
         .approval-sidebar-footnote { display: flex; align-items: center; gap: 7px; margin: 15px 2px 0; color: #81889a; font-size: 9px; line-height: 1.5; }
         .approval-sidebar-footnote svg { flex: 0 0 auto; color: var(--board-indigo); }
         .asset-approval-board button:focus-visible { outline: 3px solid rgba(79,70,229,.45); outline-offset: 2px; }
+        .dark .asset-approval-board {
+          --board-ink: #e2e8f0;
+          --board-indigo: #818cf8;
+          --board-muted: #94a3b8;
+          --board-line: #334155;
+          --board-lilac: #29264a;
+          background: #0b1120;
+        }
+        .dark .asset-approval-board .approval-brand-mark { background: #4f46e5; }
+        .dark .asset-approval-board .approval-project-pill,
+        .dark .asset-approval-board .approval-surface,
+        .dark .asset-approval-board .approval-icon-button,
+        .dark .asset-approval-board .approval-thread-card,
+        .dark .asset-approval-board .approval-resolve-button { border-color: var(--board-line); background: #111827; }
+        .dark .asset-approval-board .approval-asset-select,
+        .dark .asset-approval-board .approval-revision,
+        .dark .asset-approval-board .approval-open-label { background: #1e293b; color: #cbd5e1; }
+        .dark .asset-approval-board .approval-comment { color: #cbd5e1; }
+        .dark .asset-approval-board .approval-draft-input { border-color: var(--board-line); background: #0f172a; color: #e2e8f0; }
+        .dark .asset-approval-board .approval-resolve-button { color: #cbd5e1 !important; }
+        .dark .asset-approval-board .approval-resolve-button:hover { background: #351c26; }
         @media (max-width: 640px) {
           .approval-grid { --approval-canvas-height: clamp(520px, calc(100vh - 200px), 600px); }
           .asset-approval-board { padding: 18px 14px 28px; }
