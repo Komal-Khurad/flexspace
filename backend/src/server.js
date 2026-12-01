@@ -29,12 +29,7 @@ app.use("/api", projectRoutes);
 
 // Health Check Routes
 app.get("/health", (req, res) => {
-  res.status(200).json({
-    status: "success",
-    service: "flexspace-backend",
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
-  });
+  res.status(200).send("OK");
 });
 
 app.get("/api/health", (req, res) => {
