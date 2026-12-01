@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Sparkles, ArrowRight, Loader2, AlertCircle, CheckCircle2, ShieldCheck, Cpu, Layers, User, ChevronDown } from 'lucide-react';
 import ThemeToggle from '../components/theme/ThemeToggle';
+import { API_BASE_URL } from '../config/api'
 
 const InteractiveCanvas3D = lazy(() => import('../components/InteractiveCanvas3D'));
 
@@ -52,7 +53,7 @@ export default function Register() {
     }
     setIsLoading(true);
     try {
-      const response = await fetch('http://localhost:5000/api/auth/register', {
+      const response = await fetch(`${API_BASE_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password, role }),

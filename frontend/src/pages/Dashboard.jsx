@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom';
 import ProjectScopeModal from '../components/modals/ProjectScopeModal';
 import { AnimatePresence } from 'framer-motion';
+import { API_BASE_URL } from '../config/api'
 
 
 import {
@@ -43,7 +44,7 @@ export default function Dashboard() {
       setError(null);
       try {
         const token = localStorage.getItem('flexspace_token');
-        const response = await fetch('http://localhost:5000/api/dashboard', {
+        const response = await fetch(`${API_BASE_URL}/dashboard`, {
           headers: {
             ...(token ? { 'Authorization': `Bearer ${token}` } : {})
           }
@@ -57,7 +58,7 @@ export default function Dashboard() {
 
         const projectAssets = await Promise.all(result.data.projects.map(async (project) => {
           try {
-            const assetResponse = await fetch(`http://localhost:5000/api/assets/${project._id}`, {
+            const assetResponse = await fetch(`${API_BASE_URL}/assets/${project._id}`, {
               headers: {
                 ...(token ? { 'Authorization': `Bearer ${token}` } : {})
               }
@@ -107,7 +108,7 @@ export default function Dashboard() {
     setCreateError(null);
     try {
       const token = localStorage.getItem('flexspace_token');
-      const response = await fetch('http://localhost:5000/api/projects', {
+      const response = await fetch(`${API_BASE_URL}/projects`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

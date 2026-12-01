@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { API_BASE_URL } from "../config/api";
 import {
   AlertCircle,
   ArrowDownToLine,
@@ -112,7 +113,7 @@ export default function Invoices() {
     const fetchInvoices = async () => {
       try {
         const token = localStorage.getItem("flexspace_token");
-        const response = await fetch("http://localhost:5000/api/dashboard", {
+        const response = await fetch(`${API_BASE_URL}/dashboard`, {
           signal: controller.signal,
           headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         });

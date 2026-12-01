@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 // import type { LucideIcon } from 'lucide-react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import CommandMenu from '../CommandMenu'
+import { API_BASE_URL } from '../../config/api'
 import {
   ArrowRight,
   Bell,
@@ -183,7 +184,7 @@ export function FlexSpaceDashboardShell({ children }) {
         const controller = new AbortController()
         const timeoutId = window.setTimeout(() => controller.abort(), 8000)
         try {
-          const response = await fetch('http://localhost:5000/api/auth/logout', {
+          const response = await fetch(`${API_BASE_URL}/auth/logout`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${token}` },
             signal: controller.signal,

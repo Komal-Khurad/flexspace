@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
+import { API_BASE_URL } from "../config/api"
 import {
   Check,
   CheckCheck,
@@ -56,7 +57,7 @@ export default function AssetApprovals() {
     const fetchProjects = async () => {
       try {
         const token = localStorage.getItem("flexspace_token");
-        const response = await fetch("http://localhost:5000/api/projects", {
+        const response = await fetch(`${API_BASE_URL}/projects`, {
           signal: controller.signal,
           headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         });
@@ -96,7 +97,7 @@ export default function AssetApprovals() {
       setDrafts({});
       try {
         const token = localStorage.getItem("flexspace_token");
-        const response = await fetch(`http://localhost:5000/api/assets/${selectedProjectId}`, {
+        const response = await fetch(`${API_BASE_URL}/assets/${selectedProjectId}`, {
           signal: controller.signal,
           headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         });
@@ -190,7 +191,7 @@ export default function AssetApprovals() {
     try {
       const token = localStorage.getItem("flexspace_token");
       const storedUser = JSON.parse(localStorage.getItem("flexspace_user") || "null");
-      const response = await fetch("http://localhost:5000/api/assets/threads", {
+      const response = await fetch(`${API_BASE_URL}/assets/threads`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -230,7 +231,7 @@ export default function AssetApprovals() {
     setActionError(null);
     try {
       const token = localStorage.getItem("flexspace_token");
-      const response = await fetch(`http://localhost:5000/api/assets/threads/${thread.id}/resolve`, {
+      const response = await fetch(`${API_BASE_URL}/assets/threads/${thread.id}/resolve`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
