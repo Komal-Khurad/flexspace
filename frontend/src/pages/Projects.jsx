@@ -5,6 +5,7 @@ import ProjectScopeModal from '../components/modals/ProjectScopeModal';
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
@@ -194,6 +195,7 @@ function ProjectDialog({ project, onClose, onCreate }) {
 }
 
 export default function Projects() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [projects, setProjects] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -225,7 +227,7 @@ export default function Projects() {
   }, []);
 
   const [activeFilter, setActiveFilter] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const searchQuery = searchParams.get("search") || "";
   const [dialogProject, setDialogProject] = useState(undefined);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -243,6 +245,15 @@ export default function Projects() {
     active: projects.filter((project) => project.category === "active").length,
     completed: projects.filter((project) => project.category === "completed").length,
   }), [projects]);
+
+  const updateProjectSearch = (value) => {
+    setSearchParams((currentParams) => {
+      const nextParams = new URLSearchParams(currentParams);
+      if (value) nextParams.set("search", value);
+      else nextParams.delete("search");
+      return nextParams;
+    }, { replace: true });
+  };
 
   const handleCreate = async (formData) => {
     setCreateError(null);
@@ -267,7 +278,7 @@ export default function Projects() {
       if (!response.ok) throw new Error(result.message || "Failed to create project");
       setProjects((current) => [normalizeProject(result.data), ...current]);
       setActiveFilter("all");
-      setSearchQuery("");
+      updateProjectSearch("");
       setIsCreateOpen(false);
     } catch (err) {
       console.error(err);
@@ -499,7 +510,7 @@ export default function Projects() {
               <div className="project-filter-group" role="group" aria-label="Filter project portfolios">
                 {PORTFOLIO_FILTERS.map((filter) => <button className="project-filter" key={filter.id} type="button" aria-pressed={activeFilter === filter.id} onClick={() => setActiveFilter(filter.id)}>{filter.label}<span className="project-filter-count">{counts[filter.id]}</span></button>)}
               </div>
-              <label className="project-search"><Search size={14} aria-hidden="true" /><input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search client or project" aria-label="Search clients and projects" /></label>
+              <label className="project-search"><Search size={14} aria-hidden="true" /><input type="search" value={searchQuery} onChange={(event) => updateProjectSearch(event.target.value)} placeholder="Search client or project" aria-label="Search clients and projects" /></label>
             </div>
           </div>
 

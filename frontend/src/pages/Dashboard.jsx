@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ProjectScopeModal from '../components/modals/ProjectScopeModal';
 import { AnimatePresence } from 'framer-motion';
 
@@ -17,13 +17,25 @@ import {
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
+  const isProjectScopeModalOpen = isProjectModalOpen || location.state?.openProjectScope === true;
   const [dashboardData, setDashboardData] = useState(null);
   const [assets, setAssets] = useState([]);
   const [assetError, setAssetError] = useState(null);
   const [createError, setCreateError] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  function closeProjectScopeModal() {
+    setIsProjectModalOpen(false);
+    if (location.state?.openProjectScope) {
+      navigate(`${location.pathname}${location.search}${location.hash}`, {
+        replace: true,
+        state: null,
+      });
+    }
+  }
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -121,7 +133,7 @@ export default function Dashboard() {
           aggregatedPipelineValue: (current?.metrics?.aggregatedPipelineValue || 0) + (result.data.budget || 0)
         }
       }));
-      setIsProjectModalOpen(false);
+      closeProjectScopeModal();
     } catch (createError) {
       console.error(createError);
       setCreateError(createError.message || 'Failed to create project.');
@@ -248,10 +260,10 @@ export default function Dashboard() {
         </>
       )}
       <AnimatePresence>
-        {isProjectModalOpen && (
+        {isProjectScopeModalOpen && (
           <ProjectScopeModal
-            isOpen={isProjectModalOpen}
-            onClose={() => setIsProjectModalOpen(false)}
+            isOpen={isProjectScopeModalOpen}
+            onClose={closeProjectScopeModal}
             onSubmit={createProject}
           />
         )}
